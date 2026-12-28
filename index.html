@@ -183,7 +183,7 @@
     .talla-btn.selected { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
     .add-row {
       display: grid;
-      grid-template-columns: 78px 1fr;
+      grid-template-columns: 88px 1fr;
       gap: 8px;
       margin-top: auto;
     }
@@ -252,7 +252,7 @@
   </style>
 </head>
 <body>
-  <div class="topbar" id="topbar">Mayoreo aplica en 6 pares o mas se aplicara un 5% de descuento</div>
+  <div class="topbar" id="topbar">¡Precio de mayoreo! Obtén un 5% de descuento automático al llevar 6 pares o más.</div>
   <header>
     <div class="brand">
       <span id="store-name">Bajío Sneakers</span>
@@ -269,10 +269,8 @@
     <div class="status-banner" id="status-banner">Conectando con inventario en vivo...</div>
 
     <div class="simulador">
-      <div id="sim-text">
-        <strong>Mayoreo aplica en 6 pares o mas se aplicara un 5% de descuento</strong>
-      </div>
-      <div class="mono" id="sim-preview">Menudeo (0 pares)</div>
+      <div><strong>Estado de compra:</strong> <span class="mono" id="sim-preview">Menudeo (0 pares)</span></div>
+      <div id="sim-note" style="font-size:13px;color:var(--muted);">Límite rápido: hasta 10 pares por talla.</div>
     </div>
 
     <div class="controls">
@@ -334,6 +332,8 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyPhtLPv9n6ggNjLvJejssmP6U260ZbK2vSynFeGwNsCCJZfqrFp8pwGBnWHk9kc15BoQ/exec";
+    const MAX_PARES_POR_TALLA = 10;
+    const UMBRAL_NEGOCIACION_PARES = 20;
 
     const state = {
       config: null,
@@ -419,11 +419,11 @@
         state.modelos = cat.modelos || [];
         const minMayoreo = (cat.config && cat.config.minimo_mayoreo) || 6;
         const pctMayoreo = Math.round(((cat.config && cat.config.descuento_mayoreo) || 0.05) * 100);
-        const textoMayoreo = `Mayoreo aplica en ${minMayoreo} pares o mas se aplicara un ${pctMayoreo}% de descuento`;
+        const mensajeMayoreo = `¡Precio de mayoreo! Obtén un ${pctMayoreo}% de descuento automático al llevar ${minMayoreo} pares o más.`;
 
         document.getElementById("store-name").textContent = cat.config.nombre_tienda || "Bajío Sneakers";
-        document.getElementById("topbar").textContent = textoMayoreo;
-        document.getElementById("sim-text").innerHTML = `<strong>${textoMayoreo}</strong>`;
+        document.getElementById("topbar").textContent = mensajeMayoreo;
+        document.getElementById("sim-note").textContent = `Límite rápido: ${MAX_PARES_POR_TALLA} pares por talla · +${UMBRAL_NEGOCIACION_PARES} pares: precio negociable con asesor.`;
 
         const sel = document.getElementById("currency-select");
         const monedas = (biz && biz.monedas_disponibles) || [cat.config.moneda || "MXN"];
@@ -491,7 +491,8 @@
         state.seleccionTalla[m.modelo] = chosenSku;
         const tallaActiva = m.tallas.find(t => t.sku === chosenSku) || m.tallas[0];
         const maxDisp = Math.max(1, Number((tallaActiva && tallaActiva.disponible) || 1));
-        const chosenQty = Math.min(maxDisp, Math.max(1, Number(state.seleccionCantidad[m.modelo] || 1)));
+        const maxSelector = Math.min(MAX_PARES_POR_TALLA, maxDisp);
+        const chosenQty = Math.min(maxSelector, Math.max(1, Number(state.seleccionCantidad[m.modelo] || 1)));
         state.seleccionCantidad[m.modelo] = chosenQty;
 
         const photos = getModelPhotos(m);
@@ -505,7 +506,7 @@
         const esNuevo = badgeNorm === "nuevo" && !["oferta", "nac", "imp"].includes(badgeNorm);
         const origenLabel = getOrigenLabel(m);
 
-        const qtyOptions = Array.from({ length: maxDisp }, (_, i) => i + 1)
+        const qtyOptions = Array.from({ length: maxSelector }, (_, i) => i + 1)
           .map(n => `<option value="${n}" ${n === chosenQty ? "selected" : ""}>${n} ${n === 1 ? "par" : "pares"}</option>`)
           .join("");
 
@@ -596,6 +597,7 @@
           if (!tallaObj || tallaObj.disponible < 1) return;
 
           const cantidadSolicitada = Math.min(
+            MAX_PARES_POR_TALLA,
             tallaObj.disponible,
             Math.max(1, Number(state.seleccionCantidad[m.modelo] || 1))
           );
@@ -608,8 +610,20 @@
           }
 
           const existing = state.cart.find(i => i.sku === sku);
+          const nuevoTotalTalla = (existing ? existing.cantidad : 0) + cantidadSolicitada;
+          if (nuevoTotalTalla > MAX_PARES_POR_TALLA) {
+            window.alert(
+              `El límite rápido es de ${MAX_PARES_POR_TALLA} pares por talla. Para pedidos mayores a 10 pares, escríbenos por WhatsApp para validar stock.`
+            );
+            return;
+          }
+          if (nuevoTotalTalla > tallaObj.disponible) {
+            window.alert(`Solo hay ${tallaObj.disponible} pares disponibles en talla ${tallaObj.talla_mx}.`);
+            return;
+          }
+
           if (existing) {
-            existing.cantidad = Math.min(tallaObj.disponible, existing.cantidad + cantidadSolicitada);
+            existing.cantidad = nuevoTotalTalla;
           } else {
             state.cart.push({
               sku,
@@ -617,7 +631,7 @@
               talla_mx: tallaObj.talla_mx,
               precio: m.precio_menudeo,
               cantidad: cantidadSolicitada,
-              max: tallaObj.disponible
+              max: Math.min(MAX_PARES_POR_TALLA, tallaObj.disponible)
             });
           }
           renderCart();
@@ -633,7 +647,8 @@
       const aplica = pares >= minMayoreo;
       const descuento = aplica ? Number((subtotal * pct).toFixed(2)) : 0;
       const total = Number((subtotal - descuento).toFixed(2));
-      return { pares, subtotal, aplica, descuento, total, minMayoreo, pct };
+      const requiereNegociacion = pares > UMBRAL_NEGOCIACION_PARES;
+      return { pares, subtotal, aplica, descuento, total, minMayoreo, pct, requiereNegociacion };
     }
 
     function renderCart() {
@@ -676,12 +691,19 @@
           ? "Metro CDMX: estación y horario a convenir con vendedor."
           : "Retiro en local: 1 Cda. de Benito Juárez Mz 1 Lt 3, Chimalhuacán.";
 
+      const avisoVolumen = t.requiereNegociacion
+        ? "Pedido mayor a 20 pares: puedes negociar el precio con el asesor dependiendo de la cantidad del pedido."
+        : t.pares > MAX_PARES_POR_TALLA
+          ? "Pedido mayor a 10 pares: validar disponibilidad y condiciones con el asesor por WhatsApp."
+          : "";
+
       document.getElementById("cart-summary").innerHTML = `
         <div>Pares: <strong class="mono">${t.pares}</strong></div>
         <div>Subtotal: <strong class="mono">${money(t.subtotal)}</strong></div>
         <div>Descuento mayoreo: <strong class="mono">${t.aplica ? "-" + money(t.descuento) : money(0)} (aplica en mayoreo ${t.minMayoreo} o más pares)</strong></div>
         <div>Total estimado: <strong class="mono">${money(t.total)}</strong></div>
         <small>${notaEntrega}</small>
+        ${avisoVolumen ? `<small style="color:var(--cobalt);font-weight:600;">${avisoVolumen}</small>` : ""}
       `;
     }
 
@@ -701,6 +723,15 @@
         out.innerHTML = "<p>Selecciona al menos un par.</p>";
         return;
       }
+
+      const t = computeTotals();
+      if (t.requiereNegociacion) {
+        const continuar = window.confirm(
+          `Tu pedido supera los ${UMBRAL_NEGOCIACION_PARES} pares (${t.pares} pares). Se puede negociar el precio con el asesor dependiendo de la cantidad del pedido. ¿Deseas continuar para enviar tu solicitud por WhatsApp?`
+        );
+        if (!continuar) return;
+      }
+
       const payload = {
         accion: "apartar",
         idempotency_key: ensureIdempotencyKey(),
@@ -722,7 +753,6 @@
         });
 
         const cfg = state.config || {};
-        const t = computeTotals();
         const waPhone = cfg.whatsapp || "525551975231";
         const lineas = state.cart.map(d => `• ${d.modelo} | Talla ${d.talla_mx} | x${d.cantidad} — $${(d.cantidad * d.precio).toFixed(2)}`).join("\n");
         const descLine = t.aplica
@@ -737,6 +767,9 @@
           `Subtotal: $${t.subtotal.toFixed(2)}`,
           descLine,
           `Total estimado: $${t.total.toFixed(2)} ${cfg.moneda || "MXN"}`,
+          t.requiereNegociacion
+            ? "Nota: Pedido mayor a 20 pares — solicitar negociación de precio con el asesor según cantidad."
+            : "",
           `Entrega: ${payload.entrega_tipo}${payload.estacion_metro ? " (" + payload.estacion_metro + ")" : ""}`,
           payload.cliente_nombre ? `Nombre: ${payload.cliente_nombre}` : "",
           payload.cliente_tel ? `Tel: ${payload.cliente_tel}` : ""
@@ -746,6 +779,7 @@
         out.innerHTML = `
           <div class="summary-box">
             <strong>Solicitud enviada con clave ${state.idempotencyKey}</strong>
+            ${t.requiereNegociacion ? `<small style="color:var(--cobalt);font-weight:600;">Se puede negociar el precio con el asesor dependiendo de la cantidad del pedido.</small>` : ""}
             <a class="btn-primary" style="padding:10px;text-decoration:none;text-align:center;" href="${waUrl}" target="_blank" rel="noopener">Confirmar por WhatsApp</a>
           </div>
         `;
