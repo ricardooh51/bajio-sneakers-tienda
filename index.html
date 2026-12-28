@@ -354,6 +354,22 @@
       return `$${Number(n || 0).toFixed(2)} ${cur}`;
     }
 
+    function normalizeDrivePhotoUrl(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^[a-zA-Z0-9_-]{20,}$/.test(s)) {
+        return `https://drive.google.com/thumbnail?id=${s}&sz=w1200`;
+      }
+      const idMatch = s.match(/(?:\/d\/|[?&]id=)([a-zA-Z0-9_-]{20,})/);
+      if (s.includes("drive.google.com") && idMatch) {
+        return `https://drive.google.com/thumbnail?id=${idMatch[1]}&sz=w1200`;
+      }
+      if (s.includes("thumbnail") && s.includes("sz=")) {
+        return s.replace(/sz=w?\d+/i, "sz=w1200");
+      }
+      return s;
+    }
+
     function getModelPhotos(m) {
       const rawList = [];
       const pushSource = val => {
@@ -365,12 +381,16 @@
             .split(/[|,;\n]/)
             .map(s => s.trim())
             .filter(Boolean)
-            .forEach(item => rawList.push(item));
+            .forEach(item => {
+              const url = normalizeDrivePhotoUrl(item);
+              if (url) rawList.push(url);
+            });
         }
       };
       pushSource(m.imagen);
       pushSource(m.imagenes);
       pushSource(m.fotos_extra);
+      pushSource(m.drive_file_id);
       const unique = [...new Set(rawList)];
       return unique.length ? unique : [""];
     }
