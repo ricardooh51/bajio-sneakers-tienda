@@ -270,7 +270,7 @@
 
     <div class="simulador">
       <div id="sim-text">
-        <strong>Simulador de mayoreo:</strong> 1–5 pares precio base · <strong>6+ pares 5% desglosado</strong>
+        <strong>¡Precio de mayoreo!</strong> Obtén un 5% de descuento en compras a partir de 6 pares.
       </div>
       <div class="mono" id="sim-preview">Menudeo (0 pares)</div>
     </div>
@@ -425,7 +425,7 @@
         document.getElementById("store-name").textContent = cat.config.nombre_tienda || "Bajío Sneakers";
         document.getElementById("topbar").textContent = mensajeMayoreo;
         document.getElementById("sim-text").innerHTML =
-          `<strong>Simulador de mayoreo:</strong> 1–${minMayoreo - 1} pares precio base · <strong>${minMayoreo}+ pares ${pctMayoreo}% desglosado</strong>`;
+          `<strong>¡Precio de mayoreo!</strong> Obtén un ${pctMayoreo}% de descuento en compras a partir de ${minMayoreo} pares.`;
 
         const sel = document.getElementById("currency-select");
         const monedas = (biz && biz.monedas_disponibles) || [cat.config.moneda || "MXN"];
