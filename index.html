@@ -392,17 +392,35 @@
       grid.innerHTML = list.map((m, idx) => {
         const chosenSku = state.seleccionTalla[m.modelo] || (m.tallas[0] && m.tallas[0].sku) || "";
         state.seleccionTalla[m.modelo] = chosenSku;
+
+        const precioActual = Number(m.precio_menudeo || 0);
+        const precioAnterior = Number(m.precio_anterior || 0);
+        const esOferta = precioAnterior > precioActual && precioActual > 0;
+        const esNuevo = String(m.origen_badge || "").trim().toLowerCase() === "nuevo";
+
+        const promoBadges = [
+          esNuevo ? `<span class="badge badge-nuevo">NUEVO</span>` : "",
+          esOferta ? `<span class="badge badge-oferta">OFERTA</span>` : ""
+        ].filter(Boolean).join("");
+
+        const etiquetaContexto = m.origen_badge && !esNuevo
+          ? m.origen_badge
+          : (m.categoria || "Disponible");
+
         return `
           <article class="card">
             <img src="${m.imagen || ""}" alt="${m.modelo}" loading="lazy" />
             <div class="badges">
-              <span class="badge">${m.origen_badge || m.categoria || "Disponible"}</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                ${promoBadges}
+                <span class="badge">${etiquetaContexto}</span>
+              </div>
               <span class="mono">${m.total_disponible} pares</span>
             </div>
             <h3 class="title">${m.modelo}</h3>
             <div class="price-row">
               <span class="price mono">${money(m.precio_menudeo)}</span>
-              ${m.precio_anterior ? `<span class="old-price mono">${money(m.precio_anterior)}</span>` : ""}
+              ${esOferta ? `<span class="old-price mono">${money(precioAnterior)}</span>` : ""}
             </div>
             <div class="tallas">
               ${m.tallas.map(t => `
