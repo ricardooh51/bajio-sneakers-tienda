@@ -54,6 +54,7 @@
       align-items: center;
       gap: 10px;
     }
+    #currency-select { display: none; }
     .container { max-width: 1280px; margin: 0 auto; padding: 20px 16px 96px; }
     .controls {
       display: flex;
@@ -113,7 +114,7 @@
       border-radius: 8px;
       background: var(--surface-low);
     }
-    .badges { display: flex; justify-content: space-between; gap: 6px; font-size: 12px; }
+    .badges { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; min-height: 24px; }
     .badge { background: var(--sky-tint); color: var(--navy); padding: 3px 8px; border-radius: 9999px; font-weight: 600; }
     .badge-nuevo { background: var(--navy); color: #fff; }
     .badge-oferta { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
@@ -190,7 +191,7 @@
   </style>
 </head>
 <body>
-  <div class="topbar" id="topbar">Apartado de 60 min · Mayoreo 15% desglosado desde 6 pares</div>
+  <div class="topbar" id="topbar">Mayoreo aplica en 6 pares o mas se aplicara un 5% de descuento</div>
   <header>
     <div class="brand">
       <span id="store-name">Bajío Sneakers</span>
@@ -208,7 +209,7 @@
 
     <div class="simulador">
       <div>
-        <strong>Simulador de mayoreo:</strong> 1–5 pares precio base · <strong>6+ pares 15% desglosado</strong>
+        <strong>Simulador de mayoreo:</strong> 1–5 pares precio base · <strong>6+ pares 5% desglosado</strong>
       </div>
       <div class="mono" id="sim-preview">Menudeo (1 par)</div>
     </div>
@@ -315,8 +316,8 @@
       }
       try {
         const [catRes, bizRes] = await Promise.all([
-          fetch(`${API_URL}?accion=catalogo`),
-          fetch(`${API_URL}?accion=negocio_qr&origen=github_pages`)
+          fetch(`${API_URL}?accion=catalogo&_=${Date.now()}`, { cache: "no-store" }),
+          fetch(`${API_URL}?accion=negocio_qr&origen=github_pages&_=${Date.now()}`, { cache: "no-store" })
         ]);
         const cat = await catRes.json();
         const biz = await bizRes.json();
@@ -326,7 +327,7 @@
         state.modelos = cat.modelos || [];
         document.getElementById("store-name").textContent = cat.config.nombre_tienda || "Bajío Sneakers";
         document.getElementById("topbar").textContent =
-          `Apartado de ${cat.config.minutos_apartado || 60} min · Mayoreo 15% desglosado desde ${cat.config.minimo_mayoreo || 6} pares`;
+          "Mayoreo aplica en 6 pares o mas se aplicara un 5% de descuento";
 
         const sel = document.getElementById("currency-select");
         const monedas = (biz && biz.monedas_disponibles) || [cat.config.moneda || "MXN"];
@@ -398,22 +399,13 @@
         const esOferta = precioAnterior > precioActual && precioActual > 0;
         const esNuevo = String(m.origen_badge || "").trim().toLowerCase() === "nuevo";
 
-        const promoBadges = [
-          esNuevo ? `<span class="badge badge-nuevo">NUEVO</span>` : "",
-          esOferta ? `<span class="badge badge-oferta">OFERTA</span>` : ""
-        ].filter(Boolean).join("");
-
-        const etiquetaContexto = m.origen_badge && !esNuevo
-          ? m.origen_badge
-          : (m.categoria || "Disponible");
-
         return `
           <article class="card">
             <img src="${m.imagen || ""}" alt="${m.modelo}" loading="lazy" />
             <div class="badges">
               <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-                ${promoBadges}
-                <span class="badge">${etiquetaContexto}</span>
+                ${esNuevo ? `<span class="badge badge-nuevo">NUEVO</span>` : ""}
+                ${esOferta ? `<span class="badge badge-oferta">OFERTA</span>` : ""}
               </div>
               <span class="mono">${m.total_disponible} pares</span>
             </div>
@@ -469,7 +461,7 @@
       const pares = state.cart.reduce((s, i) => s + i.cantidad, 0);
       const subtotal = state.cart.reduce((s, i) => s + i.cantidad * i.precio, 0);
       const minMayoreo = (state.config && state.config.minimo_mayoreo) || 6;
-      const pct = (state.config && state.config.descuento_mayoreo) || 0.15;
+      const pct = (state.config && state.config.descuento_mayoreo) || 0.05;
       const aplica = pares >= minMayoreo;
       const descuento = aplica ? Number((subtotal * pct).toFixed(2)) : 0;
       const total = Number((subtotal - descuento).toFixed(2));
