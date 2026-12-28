@@ -183,7 +183,7 @@
     .talla-btn.selected { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
     .add-row {
       display: grid;
-      grid-template-columns: 88px 1fr;
+      grid-template-columns: 96px 1fr;
       gap: 8px;
       margin-top: auto;
     }
@@ -269,8 +269,10 @@
     <div class="status-banner" id="status-banner">Conectando con inventario en vivo...</div>
 
     <div class="simulador">
-      <div><strong>Estado de compra:</strong> <span class="mono" id="sim-preview">Menudeo (0 pares)</span></div>
-      <div id="sim-note" style="font-size:13px;color:var(--muted);">Límite rápido: hasta 10 pares por talla.</div>
+      <div id="sim-text">
+        <strong>Simulador de mayoreo:</strong> 1–5 pares precio base · <strong>6+ pares 5% desglosado</strong>
+      </div>
+      <div class="mono" id="sim-preview">Menudeo (0 pares)</div>
     </div>
 
     <div class="controls">
@@ -332,7 +334,6 @@
 
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbyPhtLPv9n6ggNjLvJejssmP6U260ZbK2vSynFeGwNsCCJZfqrFp8pwGBnWHk9kc15BoQ/exec";
-    const MAX_PARES_POR_TALLA = 10;
     const UMBRAL_NEGOCIACION_PARES = 20;
 
     const state = {
@@ -423,7 +424,8 @@
 
         document.getElementById("store-name").textContent = cat.config.nombre_tienda || "Bajío Sneakers";
         document.getElementById("topbar").textContent = mensajeMayoreo;
-        document.getElementById("sim-note").textContent = `Límite rápido: ${MAX_PARES_POR_TALLA} pares por talla · +${UMBRAL_NEGOCIACION_PARES} pares: precio negociable con asesor.`;
+        document.getElementById("sim-text").innerHTML =
+          `<strong>Simulador de mayoreo:</strong> 1–${minMayoreo - 1} pares precio base · <strong>${minMayoreo}+ pares ${pctMayoreo}% desglosado</strong>`;
 
         const sel = document.getElementById("currency-select");
         const monedas = (biz && biz.monedas_disponibles) || [cat.config.moneda || "MXN"];
@@ -491,8 +493,7 @@
         state.seleccionTalla[m.modelo] = chosenSku;
         const tallaActiva = m.tallas.find(t => t.sku === chosenSku) || m.tallas[0];
         const maxDisp = Math.max(1, Number((tallaActiva && tallaActiva.disponible) || 1));
-        const maxSelector = Math.min(MAX_PARES_POR_TALLA, maxDisp);
-        const chosenQty = Math.min(maxSelector, Math.max(1, Number(state.seleccionCantidad[m.modelo] || 1)));
+        const chosenQty = Math.min(maxDisp, Math.max(1, Number(state.seleccionCantidad[m.modelo] || 1)));
         state.seleccionCantidad[m.modelo] = chosenQty;
 
         const photos = getModelPhotos(m);
@@ -506,7 +507,7 @@
         const esNuevo = badgeNorm === "nuevo" && !["oferta", "nac", "imp"].includes(badgeNorm);
         const origenLabel = getOrigenLabel(m);
 
-        const qtyOptions = Array.from({ length: maxSelector }, (_, i) => i + 1)
+        const qtyOptions = Array.from({ length: maxDisp }, (_, i) => i + 1)
           .map(n => `<option value="${n}" ${n === chosenQty ? "selected" : ""}>${n} ${n === 1 ? "par" : "pares"}</option>`)
           .join("");
 
@@ -597,7 +598,6 @@
           if (!tallaObj || tallaObj.disponible < 1) return;
 
           const cantidadSolicitada = Math.min(
-            MAX_PARES_POR_TALLA,
             tallaObj.disponible,
             Math.max(1, Number(state.seleccionCantidad[m.modelo] || 1))
           );
@@ -611,12 +611,6 @@
 
           const existing = state.cart.find(i => i.sku === sku);
           const nuevoTotalTalla = (existing ? existing.cantidad : 0) + cantidadSolicitada;
-          if (nuevoTotalTalla > MAX_PARES_POR_TALLA) {
-            window.alert(
-              `El límite rápido es de ${MAX_PARES_POR_TALLA} pares por talla. Para pedidos mayores a 10 pares, escríbenos por WhatsApp para validar stock.`
-            );
-            return;
-          }
           if (nuevoTotalTalla > tallaObj.disponible) {
             window.alert(`Solo hay ${tallaObj.disponible} pares disponibles en talla ${tallaObj.talla_mx}.`);
             return;
@@ -631,7 +625,7 @@
               talla_mx: tallaObj.talla_mx,
               precio: m.precio_menudeo,
               cantidad: cantidadSolicitada,
-              max: Math.min(MAX_PARES_POR_TALLA, tallaObj.disponible)
+              max: tallaObj.disponible
             });
           }
           renderCart();
@@ -693,9 +687,7 @@
 
       const avisoVolumen = t.requiereNegociacion
         ? "Pedido mayor a 20 pares: puedes negociar el precio con el asesor dependiendo de la cantidad del pedido."
-        : t.pares > MAX_PARES_POR_TALLA
-          ? "Pedido mayor a 10 pares: validar disponibilidad y condiciones con el asesor por WhatsApp."
-          : "";
+        : "";
 
       document.getElementById("cart-summary").innerHTML = `
         <div>Pares: <strong class="mono">${t.pares}</strong></div>
