@@ -107,17 +107,66 @@
       flex-direction: column;
       gap: 10px;
     }
-    .card img {
+    .gallery {
+      position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      object-fit: cover;
       border-radius: 8px;
+      overflow: hidden;
       background: var(--surface-low);
     }
+    .gallery img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .gallery-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(11, 22, 46, 0.72);
+      color: #fff;
+      border: none;
+      border-radius: 9999px;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gallery-btn.prev { left: 8px; }
+    .gallery-btn.next { right: 8px; }
+    .gallery-dots {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 5px;
+      background: rgba(11, 22, 46, 0.45);
+      padding: 4px 8px;
+      border-radius: 9999px;
+    }
+    .gallery-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.55);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+    }
+    .gallery-dot.active { background: #fff; transform: scale(1.2); }
     .badges { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; min-height: 24px; }
     .badge { background: var(--sky-tint); color: var(--navy); padding: 3px 8px; border-radius: 9999px; font-weight: 600; }
     .badge-nuevo { background: var(--navy); color: #fff; }
     .badge-oferta { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+    .badge-origen { background: var(--surface-low); color: var(--muted); border: 1px solid var(--border); }
     .title { font-weight: 600; font-size: 16px; margin: 0; }
     .price-row { display: flex; align-items: baseline; gap: 8px; }
     .price { font-weight: 600; font-size: 17px; }
@@ -132,6 +181,18 @@
       font-size: 12px;
     }
     .talla-btn.selected { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+    .add-row {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .qty-select {
+      padding: 9px 8px;
+      text-align: center;
+      background: var(--surface-low);
+      font-weight: 600;
+    }
     .btn-primary {
       background: var(--navy);
       color: #fff;
@@ -208,10 +269,10 @@
     <div class="status-banner" id="status-banner">Conectando con inventario en vivo...</div>
 
     <div class="simulador">
-      <div>
-        <strong>Simulador de mayoreo:</strong> 1–5 pares precio base · <strong>6+ pares 5% desglosado</strong>
+      <div id="sim-text">
+        <strong>Mayoreo aplica en 6 pares o mas se aplicara un 5% de descuento</strong>
       </div>
-      <div class="mono" id="sim-preview">Menudeo (1 par)</div>
+      <div class="mono" id="sim-preview">Menudeo (0 pares)</div>
     </div>
 
     <div class="controls">
@@ -272,7 +333,6 @@
   </aside>
 
   <script>
-    // Cambia esta constante por la URL /exec de tu implementación en Apps Script
     const API_URL = "https://script.google.com/macros/s/AKfycbyPhtLPv9n6ggNjLvJejssmP6U260ZbK2vSynFeGwNsCCJZfqrFp8pwGBnWHk9kc15BoQ/exec";
 
     const state = {
@@ -282,6 +342,8 @@
       busqueda: "",
       orden: "orden",
       seleccionTalla: {},
+      seleccionCantidad: {},
+      fotoIndex: {},
       cart: [],
       idempotencyKey: ""
     };
@@ -289,6 +351,36 @@
     function money(n) {
       const cur = document.getElementById("currency-select").value || "MXN";
       return `$${Number(n || 0).toFixed(2)} ${cur}`;
+    }
+
+    function getModelPhotos(m) {
+      const rawList = [];
+      const pushSource = val => {
+        if (!val) return;
+        if (Array.isArray(val)) {
+          val.forEach(pushSource);
+        } else {
+          String(val)
+            .split(/[|,;\n]/)
+            .map(s => s.trim())
+            .filter(Boolean)
+            .forEach(item => rawList.push(item));
+        }
+      };
+      pushSource(m.imagen);
+      pushSource(m.imagenes);
+      pushSource(m.fotos_extra);
+      const unique = [...new Set(rawList)];
+      return unique.length ? unique : [""];
+    }
+
+    function getOrigenLabel(m) {
+      const raw = String(m.origen || m.Origen || "").trim().toUpperCase();
+      if (raw === "NAC" || raw === "NACIONAL") return "NAC";
+      if (raw === "IMP" || raw === "IMPORTADO") return "IMP";
+      const badge = String(m.origen_badge || "").trim().toUpperCase();
+      if (badge === "NAC" || badge === "IMP") return badge;
+      return "";
     }
 
     function cartSignature() {
@@ -325,9 +417,13 @@
 
         state.config = cat.config;
         state.modelos = cat.modelos || [];
+        const minMayoreo = (cat.config && cat.config.minimo_mayoreo) || 6;
+        const pctMayoreo = Math.round(((cat.config && cat.config.descuento_mayoreo) || 0.05) * 100);
+        const textoMayoreo = `Mayoreo aplica en ${minMayoreo} pares o mas se aplicara un ${pctMayoreo}% de descuento`;
+
         document.getElementById("store-name").textContent = cat.config.nombre_tienda || "Bajío Sneakers";
-        document.getElementById("topbar").textContent =
-          "Mayoreo aplica en 6 pares o mas se aplicara un 5% de descuento";
+        document.getElementById("topbar").textContent = textoMayoreo;
+        document.getElementById("sim-text").innerHTML = `<strong>${textoMayoreo}</strong>`;
 
         const sel = document.getElementById("currency-select");
         const monedas = (biz && biz.monedas_disponibles) || [cat.config.moneda || "MXN"];
@@ -393,19 +489,47 @@
       grid.innerHTML = list.map((m, idx) => {
         const chosenSku = state.seleccionTalla[m.modelo] || (m.tallas[0] && m.tallas[0].sku) || "";
         state.seleccionTalla[m.modelo] = chosenSku;
+        const tallaActiva = m.tallas.find(t => t.sku === chosenSku) || m.tallas[0];
+        const maxDisp = Math.max(1, Number((tallaActiva && tallaActiva.disponible) || 1));
+        const chosenQty = Math.min(maxDisp, Math.max(1, Number(state.seleccionCantidad[m.modelo] || 1)));
+        state.seleccionCantidad[m.modelo] = chosenQty;
+
+        const photos = getModelPhotos(m);
+        const currentPhotoIdx = Math.min(photos.length - 1, Math.max(0, Number(state.fotoIndex[m.modelo] || 0)));
+        state.fotoIndex[m.modelo] = currentPhotoIdx;
 
         const precioActual = Number(m.precio_menudeo || 0);
         const precioAnterior = Number(m.precio_anterior || 0);
         const esOferta = precioAnterior > precioActual && precioActual > 0;
-        const esNuevo = String(m.origen_badge || "").trim().toLowerCase() === "nuevo";
+        const badgeNorm = String(m.origen_badge || "").trim().toLowerCase();
+        const esNuevo = badgeNorm === "nuevo" && !["oferta", "nac", "imp"].includes(badgeNorm);
+        const origenLabel = getOrigenLabel(m);
+
+        const qtyOptions = Array.from({ length: maxDisp }, (_, i) => i + 1)
+          .map(n => `<option value="${n}" ${n === chosenQty ? "selected" : ""}>${n} ${n === 1 ? "par" : "pares"}</option>`)
+          .join("");
+
+        const galleryControls = photos.length > 1 ? `
+          <button type="button" class="gallery-btn prev" data-model="${m.modelo}" data-dir="-1" aria-label="Foto anterior">‹</button>
+          <button type="button" class="gallery-btn next" data-model="${m.modelo}" data-dir="1" aria-label="Foto siguiente">›</button>
+          <div class="gallery-dots">
+            ${photos.map((_, pIdx) => `
+              <button type="button" class="gallery-dot ${pIdx === currentPhotoIdx ? "active" : ""}" data-model="${m.modelo}" data-photo="${pIdx}" aria-label="Foto ${pIdx + 1}"></button>
+            `).join("")}
+          </div>
+        ` : "";
 
         return `
           <article class="card">
-            <img src="${m.imagen || ""}" alt="${m.modelo}" loading="lazy" />
+            <div class="gallery">
+              <img src="${photos[currentPhotoIdx] || ""}" alt="${m.modelo}" loading="lazy" />
+              ${galleryControls}
+            </div>
             <div class="badges">
               <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
                 ${esNuevo ? `<span class="badge badge-nuevo">NUEVO</span>` : ""}
                 ${esOferta ? `<span class="badge badge-oferta">OFERTA</span>` : ""}
+                ${origenLabel ? `<span class="badge badge-origen">${origenLabel}</span>` : ""}
               </div>
               <span class="mono">${m.total_disponible} pares</span>
             </div>
@@ -421,15 +545,46 @@
                 </button>
               `).join("")}
             </div>
-            <button class="btn-primary add-btn" data-idx="${idx}">Agregar al carrito</button>
+            <div class="add-row">
+              <select class="qty-select mono" data-model="${m.modelo}" aria-label="Cantidad de pares">
+                ${qtyOptions}
+              </select>
+              <button class="btn-primary add-btn" data-idx="${idx}">Agregar al carrito</button>
+            </div>
           </article>
         `;
       }).join("") || "<p>No hay modelos que coincidan con el filtro.</p>";
 
+      grid.querySelectorAll(".gallery-btn").forEach(btn => {
+        btn.onclick = () => {
+          const modelo = btn.dataset.model;
+          const m = list.find(item => item.modelo === modelo);
+          const total = m ? getModelPhotos(m).length : 1;
+          const actual = Number(state.fotoIndex[modelo] || 0);
+          const delta = Number(btn.dataset.dir || 1);
+          state.fotoIndex[modelo] = (actual + delta + total) % total;
+          renderCatalog();
+        };
+      });
+
+      grid.querySelectorAll(".gallery-dot").forEach(dot => {
+        dot.onclick = () => {
+          state.fotoIndex[dot.dataset.model] = Number(dot.dataset.photo || 0);
+          renderCatalog();
+        };
+      });
+
       grid.querySelectorAll(".talla-btn").forEach(btn => {
         btn.onclick = () => {
           state.seleccionTalla[btn.dataset.model] = btn.dataset.sku;
+          state.seleccionCantidad[btn.dataset.model] = 1;
           renderCatalog();
+        };
+      });
+
+      grid.querySelectorAll(".qty-select").forEach(sel => {
+        sel.onchange = () => {
+          state.seleccionCantidad[sel.dataset.model] = Number(sel.value || 1);
         };
       });
 
@@ -438,17 +593,30 @@
           const m = list[Number(btn.dataset.idx)];
           const sku = state.seleccionTalla[m.modelo];
           const tallaObj = m.tallas.find(t => t.sku === sku);
-          if (!tallaObj) return;
+          if (!tallaObj || tallaObj.disponible < 1) return;
+
+          const cantidadSolicitada = Math.min(
+            tallaObj.disponible,
+            Math.max(1, Number(state.seleccionCantidad[m.modelo] || 1))
+          );
+
+          if (cantidadSolicitada > 1) {
+            const ok = window.confirm(
+              `¿Confirmas agregar ${cantidadSolicitada} pares de ${m.modelo} (Talla ${tallaObj.talla_mx}) al carrito?`
+            );
+            if (!ok) return;
+          }
+
           const existing = state.cart.find(i => i.sku === sku);
           if (existing) {
-            if (existing.cantidad < tallaObj.disponible) existing.cantidad += 1;
+            existing.cantidad = Math.min(tallaObj.disponible, existing.cantidad + cantidadSolicitada);
           } else {
             state.cart.push({
               sku,
               modelo: m.modelo,
               talla_mx: tallaObj.talla_mx,
               precio: m.precio_menudeo,
-              cantidad: 1,
+              cantidad: cantidadSolicitada,
               max: tallaObj.disponible
             });
           }
