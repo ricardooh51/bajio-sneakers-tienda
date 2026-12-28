@@ -252,7 +252,7 @@
   </style>
 </head>
 <body>
-  <div class="topbar" id="topbar">¡Precio de mayoreo! Obtén un 5% de descuento automático al llevar 6 pares o más.</div>
+  <div class="topbar" id="topbar">¡Precio de mayoreo! Obtén un 5% de descuento en compras a partir de 6 pares.</div>
   <header>
     <div class="brand">
       <span id="store-name">Bajío Sneakers</span>
@@ -420,7 +420,7 @@
         state.modelos = cat.modelos || [];
         const minMayoreo = (cat.config && cat.config.minimo_mayoreo) || 6;
         const pctMayoreo = Math.round(((cat.config && cat.config.descuento_mayoreo) || 0.05) * 100);
-        const mensajeMayoreo = `¡Precio de mayoreo! Obtén un ${pctMayoreo}% de descuento automático al llevar ${minMayoreo} pares o más.`;
+        const mensajeMayoreo = `¡Precio de mayoreo! Obtén un ${pctMayoreo}% de descuento en compras a partir de ${minMayoreo} pares.`;
 
         document.getElementById("store-name").textContent = cat.config.nombre_tienda || "Bajío Sneakers";
         document.getElementById("topbar").textContent = mensajeMayoreo;
