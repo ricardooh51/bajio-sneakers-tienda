@@ -379,8 +379,12 @@
     }
 
     function normalizeDrivePhotoUrl(raw) {
-      const s = String(raw || "").trim();
+      let s = String(raw || "").trim();
       if (!s) return "";
+      s = s.replace(/^https?:\/\/drive\.google\.com\/thumbnail\?id=/i, "");
+      if (!/^https?:\/\//i.test(s)) {
+        s = s.replace(/[?&]sz=[^&#\s]*/gi, "").replace(/[?&]+$/, "").trim();
+      }
       const driveId = extractDriveId(s);
       if (driveId && (!s.includes("googleusercontent.com") || s.includes("thumbnail"))) {
         return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`;
@@ -437,7 +441,13 @@
         } else {
           String(val)
             .split(/[|,;\n]/)
-            .map(s => s.trim())
+            .map(s =>
+              s
+                .trim()
+                .replace(/^https?:\/\/drive\.google\.com\/thumbnail\?id=/i, "")
+                .replace(/^([^:/?#]+)[?&]sz=[^&#\s]*/i, "$1")
+                .trim()
+            )
             .filter(Boolean)
             .forEach(item => {
               const url = normalizeDrivePhotoUrl(item);
