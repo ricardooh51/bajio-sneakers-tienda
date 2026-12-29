@@ -11,3 +11,6 @@ backup_v1/
 *.key
 .env
 .env.*
+
+# Referencia local de diseño (no subir a git)
+baj_o_sneakers_design_system.md

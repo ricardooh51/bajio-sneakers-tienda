@@ -6,112 +6,606 @@
   <title>Bajío Sneakers — Catálogo y Apartados</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600&family=Open+Sans:wght@400;600&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&family=Open+Sans:wght@400;600;700&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
       --navy: #0B162E;
       --cobalt: #0047BA;
       --sky: #00AEEF;
       --sky-tint: #E4F3FF;
+      --on-sky-tint: #00344B;
       --bg: #FFFFFF;
       --surface-low: #F4F7FC;
+      --surface-mid: #EAEFF8;
       --border: #D3DCEB;
+      --outline: #768196;
       --muted: #455065;
       --success: #0F766E;
+      --success-bg: #E6F4F1;
+      --error: #BA1A1A;
+      --error-bg: #FFDAD6;
+      --error-text: #93000A;
+      --warn-bg: #FEF3C7;
+      --warn-text: #92400E;
+      --warn-border: #F59E0B;
+      --r-sm: 4px;
+      --r: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --r-pill: 9999px;
+      --t-fast: 120ms ease-out;
+      --t-enter: 220ms cubic-bezier(0.2, 0, 0, 1);
     }
+
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      font-family: "Open Sans", sans-serif;
+      font-family: "Open Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 21px;
       color: var(--navy);
       background: var(--bg);
+      -webkit-font-smoothing: antialiased;
     }
+
+    h1, h2, h3, .font-display {
+      font-family: "Lexend", sans-serif;
+      margin: 0;
+    }
+    .mono {
+      font-family: "Spline Sans Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    button, input, select {
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--navy);
+    }
+    a { color: inherit; }
+
+    /* Announcement bar */
     .topbar {
       background: var(--navy);
-      color: #fff;
+      color: #FFFFFF;
       font-size: 12px;
-      padding: 8px 16px;
-      text-align: center;
+      line-height: 16px;
     }
-    header {
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-align: center;
+      flex-wrap: wrap;
+    }
+    .topbar-promo {
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+    .topbar-left {
+      display: none;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    @media (min-width: 768px) {
+      .topbar-inner {
+        padding: 8px 24px;
+        justify-content: space-between;
+      }
+      .topbar-left { display: inline; }
+    }
+
+    /* Sticky header */
+    .site-header {
       position: sticky;
       top: 0;
-      z-index: 10;
-      background: #fff;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
     }
-    .brand {
-      font-family: "Lexend", sans-serif;
-      font-weight: 600;
-      font-size: 20px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-    #currency-select { display: none; }
-    .container { max-width: 1280px; margin: 0 auto; padding: 20px 16px 96px; }
-    .controls {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    .chip, select, input, button {
-      font-family: inherit;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      font-size: 14px;
-    }
-    .chip {
-      border-radius: 9999px;
-      background: var(--surface-low);
-      cursor: pointer;
-      font-weight: 600;
-    }
-    .chip.active { background: var(--navy); color: #fff; border-color: var(--navy); }
-    .simulador {
-      background: var(--surface-low);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
       padding: 12px 16px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
+      justify-content: space-between;
       gap: 12px;
-      margin-bottom: 20px;
     }
-    .mono { font-family: "Spline Sans Mono", monospace; font-variant-numeric: tabular-nums; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
+    @media (min-width: 768px) {
+      .header-inner { padding: 14px 24px; }
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--navy);
+      font-family: "Lexend", sans-serif;
+      font-weight: 600;
+      font-size: 18px;
+      letter-spacing: -0.2px;
+      cursor: pointer;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 24px;
+      flex-shrink: 0;
+      display: block;
+    }
+    .header-nav {
+      display: none;
+      align-items: center;
+      gap: 24px;
     }
     @media (min-width: 900px) {
-      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+      .header-nav { display: flex; }
     }
-    .card {
+    .header-nav a {
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 6px 0;
+      border-bottom: 2px solid transparent;
+      transition: color var(--t-fast), border-color var(--t-fast);
+    }
+    .header-nav a:hover,
+    .header-nav a.active {
+      color: var(--navy);
+      border-bottom-color: var(--cobalt);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #currency-select { display: none; }
+    .header-wa {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 7px 10px;
+      border-radius: var(--r);
+      transition: background var(--t-fast), color var(--t-fast);
+    }
+    .header-wa:hover {
+      background: var(--surface-low);
+      color: var(--cobalt);
+    }
+    @media (min-width: 1024px) {
+      .header-wa { display: inline-flex; }
+    }
+    .cart-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: var(--r-pill);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #fff;
-      padding: 12px;
+      background: #FFFFFF;
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color var(--t-fast), background var(--t-fast);
+    }
+    .cart-trigger:hover {
+      border-color: var(--navy);
+      background: var(--surface-low);
+    }
+    .cart-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: var(--r-pill);
+      background: var(--cobalt);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Main container */
+    .page-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+    @media (min-width: 768px) {
+      .page-container { padding: 28px 24px 64px; }
+    }
+
+    /* Hero + wholesale simulator */
+    .catalog-hero {
+      display: grid;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    @media (min-width: 960px) {
+      .catalog-hero {
+        grid-template-columns: minmax(0, 1fr) 390px;
+        align-items: end;
+        gap: 32px;
+        margin-bottom: 28px;
+        padding-bottom: 24px;
+      }
+    }
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .pill-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--sky-tint);
+      color: var(--cobalt);
+      padding: 4px 10px;
+      border-radius: var(--r-pill);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .hero-count {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hero-title {
+      font-size: 28px;
+      line-height: 34px;
+      letter-spacing: -0.5px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    @media (min-width: 960px) {
+      .hero-title {
+        font-size: 40px;
+        line-height: 46px;
+        letter-spacing: -0.75px;
+      }
+    }
+    .hero-subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 21px;
+      max-width: 600px;
+    }
+
+    .simulador {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
+    .sim-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sim-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .sim-status {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cobalt);
+    }
+    .sim-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-low);
+      border: 1px solid var(--border);
+      border-radius: var(--r-pill);
+      padding: 3px;
+    }
+    .sim-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: var(--r-pill);
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--t-fast), color var(--t-fast);
+      white-space: nowrap;
+    }
+    .sim-btn.active {
+      background: var(--navy);
+      color: #FFFFFF;
+    }
+    .sim-note {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 17px;
+    }
+
+    /* Status banner */
+    .status-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--r);
+      background: var(--surface-low);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: var(--r-pill);
+      background: var(--sky);
+      flex-shrink: 0;
+    }
+    .status-banner.live .status-dot { background: var(--success); }
+    .status-banner.error {
+      background: var(--error-bg);
+      border-color: var(--error);
+      color: var(--error-text);
+    }
+    .status-banner.error .status-dot { background: var(--error); }
+
+    /* Mobile filter strip & drawer trigger */
+    .mobile-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 960px) {
+      .mobile-controls { display: none; }
+    }
+    .mobile-chips-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .mobile-chips-scroll::-webkit-scrollbar { display: none; }
+    .mobile-filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .mobile-filter-panel {
+      display: none;
+      background: var(--surface-low);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .mobile-filter-panel.open { display: flex; }
+
+    /* Catalog main layout: 260px sidebar on desktop */
+    .catalog-layout {
+      display: block;
+    }
+    @media (min-width: 960px) {
+      .catalog-layout {
+        display: grid;
+        grid-template-columns: 260px minmax(0, 1fr);
+        gap: 28px;
+        align-items: start;
+      }
+    }
+
+    /* Desktop sticky sidebar */
+    .filters-sidebar {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 84px;
+    }
+    @media (min-width: 960px) {
+      .filters-sidebar { display: flex; }
+    }
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .filter-label {
+      font-family: "Open Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: 0.1px;
+    }
+    .input-field, .select-field {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 14px;
+      transition: border-color var(--t-fast);
+    }
+    .input-field:focus, .select-field:focus {
+      outline: none;
+      border-color: var(--cobalt);
+    }
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--navy);
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+    }
+    .chip:hover {
+      background: var(--surface-low);
+      border-color: var(--outline);
+    }
+    .chip.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+    .size-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .size-filter-btn {
+      padding: 7px 6px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+    }
+    .size-filter-btn:hover {
+      border-color: var(--cobalt);
+      background: var(--surface-low);
+    }
+    .size-filter-btn.active {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #FFFFFF;
+    }
+    .wholesale-card {
+      background: var(--surface-low);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .wholesale-card-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cobalt);
+    }
+    .wholesale-card p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--muted);
+    }
+    .btn-link-reset {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--cobalt);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      text-decoration: underline;
+    }
+
+    /* Results toolbar */
+    .catalog-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .results-count {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .sort-desktop {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    @media (min-width: 960px) {
+      .sort-desktop { display: flex; }
+      .sort-desktop .select-field { width: auto; min-width: 170px; padding: 7px 12px; font-size: 13px; }
+    }
+
+    /* Product grid: 2 cols mobile, 3 cols desktop */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .grid { gap: 16px; }
+    }
+    @media (min-width: 960px) {
+      .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+      }
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      background: #FFFFFF;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      transition: border-color var(--t-fast);
+    }
+    @media (min-width: 640px) {
+      .card { padding: 12px; gap: 10px; }
+    }
+    .card:hover { border-color: var(--outline); }
+
     .gallery {
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      border-radius: 8px;
+      border-radius: var(--r);
       overflow: hidden;
       background: var(--surface-low);
     }
@@ -129,7 +623,7 @@
       justify-content: center;
       padding: 12px;
       text-align: center;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--muted);
       background: var(--surface-low);
@@ -139,211 +633,1125 @@
       top: 50%;
       transform: translateY(-50%);
       background: rgba(11, 22, 46, 0.72);
-      color: #fff;
+      color: #FFFFFF;
       border: none;
-      border-radius: 9999px;
-      width: 32px;
-      height: 32px;
+      border-radius: var(--r-pill);
+      width: 28px;
+      height: 28px;
       padding: 0;
-      font-size: 18px;
+      font-size: 16px;
       line-height: 1;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: background var(--t-fast);
     }
-    .gallery-btn.prev { left: 8px; }
-    .gallery-btn.next { right: 8px; }
+    @media (min-width: 640px) {
+      .gallery-btn { width: 32px; height: 32px; font-size: 18px; }
+    }
+    .gallery-btn:hover { background: var(--navy); }
+    .gallery-btn.prev { left: 6px; }
+    .gallery-btn.next { right: 6px; }
     .gallery-dots {
       position: absolute;
-      bottom: 8px;
+      bottom: 6px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
-      gap: 5px;
+      gap: 4px;
       background: rgba(11, 22, 46, 0.45);
-      padding: 4px 8px;
-      border-radius: 9999px;
+      padding: 3px 7px;
+      border-radius: var(--r-pill);
     }
     .gallery-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 9999px;
+      width: 6px;
+      height: 6px;
+      border-radius: var(--r-pill);
       background: rgba(255, 255, 255, 0.55);
       border: none;
       padding: 0;
       cursor: pointer;
     }
-    .gallery-dot.active { background: #fff; transform: scale(1.2); }
-    .badges { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; min-height: 24px; }
-    .badge { background: var(--sky-tint); color: var(--navy); padding: 3px 8px; border-radius: 9999px; font-weight: 600; }
-    .badge-nuevo { background: var(--navy); color: #fff; }
-    .badge-oferta { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+    .gallery-dot.active {
+      background: #FFFFFF;
+      transform: scale(1.2);
+    }
+
+    .badges {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      min-height: 22px;
+    }
+    .badge-group {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .badge {
+      padding: 2px 7px;
+      border-radius: var(--r-pill);
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+    .badge-nuevo { background: var(--navy); color: #FFFFFF; }
+    .badge-oferta { background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
     .badge-origen { background: var(--surface-low); color: var(--muted); border: 1px solid var(--border); }
-    .title { font-weight: 600; font-size: 16px; margin: 0; }
-    .price-row { display: flex; align-items: baseline; gap: 8px; }
-    .price { font-weight: 600; font-size: 17px; }
-    .old-price { color: var(--muted); text-decoration: line-through; font-size: 13px; }
-    .tallas { display: flex; flex-wrap: wrap; gap: 6px; }
-    .talla-btn {
-      padding: 6px 10px;
-      border-radius: 9999px;
-      border: 1px solid var(--border);
-      background: var(--surface-low);
-      cursor: pointer;
+    .stock-pill {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .title {
+      font-family: "Open Sans", sans-serif;
+      font-weight: 600;
+      font-size: 14px;
+      line-height: 19px;
+      margin: 0;
+      color: var(--navy);
+    }
+    @media (min-width: 640px) {
+      .title { font-size: 16px; line-height: 22px; }
+    }
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .price {
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--navy);
+    }
+    @media (min-width: 640px) {
+      .price { font-size: 18px; }
+    }
+    .old-price {
+      color: var(--muted);
+      text-decoration: line-through;
       font-size: 12px;
     }
-    .talla-btn.selected { background: var(--cobalt); color: #fff; border-color: var(--cobalt); }
+    .mayoreo-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cobalt);
+    }
+    .price-unit {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .tallas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .talla-btn {
+      padding: 5px 8px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-low);
+      color: var(--navy);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 500;
+      transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+    }
+    @media (min-width: 640px) {
+      .talla-btn { padding: 5px 10px; font-size: 12px; }
+    }
+    .talla-btn:hover { border-color: var(--cobalt); }
+    .talla-btn.selected {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      border-color: var(--cobalt);
+    }
+
     .add-row {
       display: grid;
-      grid-template-columns: 96px 1fr;
-      gap: 8px;
+      grid-template-columns: 1fr;
+      gap: 6px;
       margin-top: auto;
+      padding-top: 2px;
+    }
+    @media (min-width: 640px) {
+      .add-row { grid-template-columns: 88px 1fr; gap: 8px; }
     }
     .qty-select {
-      padding: 9px 8px;
+      padding: 8px 6px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
       text-align: center;
       background: var(--surface-low);
       font-weight: 600;
+      font-size: 13px;
+      width: 100%;
     }
     .btn-primary {
       background: var(--navy);
-      color: #fff;
-      border: none;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-secondary {
-      background: #fff;
-      color: var(--navy);
+      color: #FFFFFF;
       border: 1px solid var(--navy);
+      border-radius: var(--r);
+      padding: 9px 14px;
       font-weight: 600;
+      font-size: 13px;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 6px;
+      transition: background var(--t-fast), border-color var(--t-fast), opacity var(--t-fast);
     }
+    .btn-primary:hover { background: #14254A; border-color: #14254A; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background var(--t-fast), border-color var(--t-fast);
+    }
+    .btn-secondary:hover { background: var(--surface-low); border-color: var(--navy); }
+    .btn-cobalt {
+      background: var(--cobalt);
+      color: #FFFFFF;
+      border: 1px solid var(--cobalt);
+      border-radius: var(--r);
+      padding: 10px 16px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity var(--t-fast);
+    }
+    .btn-cobalt:hover { opacity: 0.92; }
+
+    /* Empty state */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      border: 1px dashed var(--border);
+      border-radius: var(--r-md);
+      background: var(--surface-low);
+      color: var(--muted);
+    }
+
+    /* Business info & QR */
+    .biz-section {
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+    .biz-grid {
+      display: grid;
+      gap: 20px;
+    }
+    @media (min-width: 900px) {
+      .biz-grid { grid-template-columns: 1fr 1fr; align-items: stretch; }
+    }
+    .biz-card {
+      background: var(--surface-low);
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .biz-card h2 {
+      font-size: 20px;
+      line-height: 26px;
+    }
+    .biz-row {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .biz-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .biz-qr-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+    }
+    .biz-qr-row img {
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      padding: 6px;
+      flex-shrink: 0;
+    }
+    .map-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      overflow: hidden;
+      background: var(--surface-low);
+      min-height: 260px;
+    }
+    .map-box iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 260px;
+      border: 0;
+      display: block;
+    }
+
+    /* Cart Drawer */
     .drawer {
       position: fixed;
       inset: 0;
-      background: rgba(11, 22, 46, 0.55);
+      background: rgba(11, 22, 46, 0.52);
       display: none;
       justify-content: flex-end;
-      z-index: 30;
+      z-index: 40;
     }
     .drawer.open { display: flex; }
     .drawer-panel {
       width: min(460px, 100%);
-      background: #fff;
+      background: #FFFFFF;
       height: 100%;
       overflow-y: auto;
       padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      border-left: 1px solid var(--border);
+      animation: slideIn var(--t-enter);
     }
+    @keyframes slideIn {
+      from { transform: translateX(24px); opacity: 0.7; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .drawer-header h3 { font-size: 18px; }
     .cart-item {
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: 52px minmax(0, 1fr) auto;
+      gap: 10px;
       align-items: center;
+    }
+    .cart-thumb {
+      width: 52px;
+      height: 44px;
+      border-radius: var(--r);
+      background: var(--surface-low);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .cart-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .qty-step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--r);
+      border: 1px solid var(--border);
+      background: var(--surface-low);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-step-btn:hover { border-color: var(--navy); }
+    .form-label {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+    .form-hint {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--muted);
     }
     .summary-box {
       background: var(--surface-low);
-      border-radius: 10px;
-      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px;
       display: grid;
       gap: 6px;
-      font-size: 14px;
+      font-size: 13px;
     }
-    .map-box iframe { width: 100%; height: 220px; border: 0; border-radius: 8px; }
-    .qr-box { text-align: center; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-top: 24px; }
-    .status-banner { padding: 10px 14px; border-radius: 8px; background: var(--sky-tint); font-size: 13px; margin-bottom: 14px; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .summary-total {
+      padding-top: 8px;
+      margin-top: 4px;
+      border-top: 1px solid var(--border);
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .alert-error {
+      background: var(--error-bg);
+      border: 1px solid var(--error);
+      color: var(--error-text);
+      border-radius: var(--r);
+      padding: 10px 12px;
+      font-size: 13px;
+      display: grid;
+      gap: 4px;
+    }
+
+    /* Confirmation View (Desktop + Mobile inspired by design mockups) */
+    .confirmation-view {
+      display: none;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+      animation: fadeIn var(--t-enter);
+    }
+    .confirmation-view.active { display: block; }
+    @media (min-width: 768px) {
+      .confirmation-view { padding: 36px 24px 72px; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .conf-hero {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    @media (min-width: 900px) {
+      .conf-hero {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+    }
+    .conf-hero-left {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .conf-check {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--r-pill);
+      background: var(--sky-tint);
+      border: 1px solid var(--cobalt);
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .conf-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+    .conf-folio {
+      font-weight: 600;
+      color: var(--cobalt);
+    }
+    .conf-title {
+      font-size: 28px;
+      line-height: 34px;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+    @media (min-width: 900px) {
+      .conf-title { font-size: 36px; line-height: 42px; }
+    }
+    .conf-sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 560px;
+    }
+    .conf-hero-actions {
+      display: none;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    @media (min-width: 900px) {
+      .conf-hero-actions { display: flex; }
+    }
+
+    /* 3-step tracker */
+    .tracker-desktop {
+      display: none;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    @media (min-width: 768px) {
+      .tracker-desktop { display: grid; }
+    }
+    .step-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px 16px;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .step-card.active {
+      border-color: var(--cobalt);
+      background: #FFFFFF;
+    }
+    .step-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: var(--r-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--surface-low);
+      color: var(--muted);
+    }
+    .step-card.done .step-icon {
+      background: var(--success);
+      color: #FFFFFF;
+    }
+    .step-card.active .step-icon {
+      background: var(--cobalt);
+      color: #FFFFFF;
+    }
+    .step-title { font-size: 14px; font-weight: 600; color: var(--navy); }
+    .step-desc { font-size: 12px; color: var(--muted); }
+    .step-card.active .step-desc { color: var(--cobalt); }
+
+    .tracker-mobile {
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      padding: 14px;
+      background: var(--surface-low);
+      margin-bottom: 18px;
+    }
+    @media (min-width: 768px) {
+      .tracker-mobile { display: none; }
+    }
+    .tracker-mobile-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .tracker-bars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .tracker-bar {
+      height: 4px;
+      border-radius: var(--r-pill);
+      background: var(--border);
+    }
+    .tracker-bar.done { background: var(--success); }
+    .tracker-bar.active { background: var(--cobalt); }
+    .tracker-labels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .tracker-labels .done { color: var(--navy); }
+    .tracker-labels .active { color: var(--cobalt); text-align: center; }
+    .tracker-labels span:last-child { text-align: right; }
+
+    /* Confirmation body grid */
+    .conf-grid {
+      display: grid;
+      gap: 20px;
+    }
+    @media (min-width: 900px) {
+      .conf-grid {
+        grid-template-columns: 1.15fr 1fr;
+        align-items: start;
+      }
+    }
+    .conf-card {
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      background: #FFFFFF;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .conf-card.tonal { background: var(--surface-low); }
+    .conf-card h2 {
+      font-size: 18px;
+      line-height: 24px;
+    }
+    .conf-detail-grid {
+      display: grid;
+      gap: 14px;
+    }
+    @media (min-width: 640px) {
+      .conf-detail-grid { grid-template-columns: 1fr 1fr; }
+    }
+    .conf-kv-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .conf-kv-value {
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--navy);
+    }
+    .conf-help-box {
+      border: 1px solid var(--border);
+      border-radius: var(--r-md);
+      background: #FFFFFF;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .conf-item {
+      display: grid;
+      grid-template-columns: 56px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .conf-item-thumb {
+      width: 56px;
+      height: 48px;
+      border-radius: var(--r);
+      background: var(--surface-low);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .conf-item-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .conf-mobile-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    @media (min-width: 900px) {
+      .conf-mobile-actions { display: none; }
+    }
+    .conf-note-cobalt {
+      background: var(--sky-tint);
+      border: 1px solid var(--cobalt);
+      color: var(--on-sky-tint);
+      border-radius: var(--r);
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--navy);
+      color: #FFFFFF;
+      margin-top: 40px;
+    }
+    .footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 768px) {
+      .footer-inner {
+        padding: 28px 24px;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .footer-brand {
+      font-family: "Lexend", sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .footer-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.78);
+    }
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+    .footer-links a {
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .footer-links a:hover { color: #FFFFFF; text-decoration: underline; }
+
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <div class="topbar" id="topbar">¡Precio de mayoreo! Obtén un 5% de descuento en compras a partir de 6 pares.</div>
-  <header>
-    <div class="brand">
-      <span id="store-name">Bajío Sneakers</span>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span class="topbar-left">Envíos a todo México · Combina modelos y tallas</span>
+      <span class="topbar-promo" id="topbar">Mayoreo -5% desde 6 pares · Pedidos +20 pares con asesor</span>
     </div>
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-      <select id="currency-select" aria-label="Moneda">
-        <option value="MXN">MXN</option>
-      </select>
-      <button class="btn-primary" id="open-cart-btn">Carrito (<span class="mono" id="cart-count">0</span>)</button>
+  </div>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" id="brand-home" href="#catalogo">
+        <svg class="brand-mark" viewBox="0 0 36 28" fill="none" aria-hidden="true">
+          <path d="M2 2 L34 14 L2 26 L10 21 L24 14 L10 7 Z" fill="#0047BA"/>
+          <path d="M8 8 L22 14 L8 20 L12 14 Z" fill="#00AEEF"/>
+        </svg>
+        <span id="store-name">Bajío Sneakers</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Navegación principal">
+        <a href="#catalogo" class="active" id="nav-catalogo">Catálogo</a>
+        <a href="#mayoreo" id="nav-mayoreo">Mayoreo -5%</a>
+        <a href="#business-info" id="nav-negocio">Negocio y QR</a>
+      </nav>
+
+      <div class="header-actions">
+        <select id="currency-select" aria-label="Moneda">
+          <option value="MXN">MXN</option>
+        </select>
+        <a class="header-wa mono" id="header-wa-link" href="https://wa.me/525551975231" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 3.09 5.18 2 2 0 0 1 5.09 3h3a2 2 0 0 1 2 1.72c.12.9.33 1.77.63 2.6a2 2 0 0 1-.45 2.11L9 10.68a16 16 0 0 0 6.32 6.32l1.25-1.27a2 2 0 0 1 2.11-.45c.83.3 1.7.51 2.6.63A2 2 0 0 1 22 16.92z"/></svg>
+          <span>+52 55 5197 5231</span>
+        </a>
+        <button class="cart-trigger" id="open-cart-btn" type="button" aria-label="Abrir carrito">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span>Carrito</span>
+          <span class="cart-badge mono" id="cart-count">0</span>
+        </button>
+      </div>
     </div>
   </header>
 
-  <main class="container">
-    <div class="status-banner" id="status-banner">Conectando con inventario en vivo...</div>
-
-    <div class="simulador">
-      <div id="sim-text">
-        <strong>¡Precio de mayoreo!</strong> Obtén un 5% de descuento en compras a partir de 6 pares.
+  <!-- VISTA CATÁLOGO -->
+  <main class="page-container" id="catalog-view">
+    <section class="catalog-hero" id="catalogo">
+      <div>
+        <div class="hero-meta">
+          <span class="pill-info">Menudeo y mayoreo</span>
+          <span class="hero-count mono" id="hero-model-count">Cargando modelos...</span>
+        </div>
+        <h1 class="hero-title">Catálogo de tenis</h1>
+        <p class="hero-subtitle" id="hero-subtitle">
+          Combina modelos y tallas. Obtén <strong>5% de descuento</strong> a partir de 6 pares; pedidos mayores a 20 pares con negociación directa con asesor.
+        </p>
       </div>
-      <div class="mono" id="sim-preview">Menudeo (0 pares)</div>
+
+      <div class="simulador" id="mayoreo">
+        <div class="sim-header">
+          <span class="sim-title">Simula tu precio de mayoreo</span>
+          <span class="sim-status mono" id="sim-preview">Menudeo (0 pares)</span>
+        </div>
+        <div class="sim-toggle" role="group" aria-label="Simulador de mayoreo">
+          <button type="button" class="sim-btn active" id="sim-menudeo-btn">1–5 pares · Menudeo</button>
+          <button type="button" class="sim-btn" id="sim-mayoreo-btn">6+ pares · Mayoreo -5%</button>
+        </div>
+        <div class="sim-note" id="sim-text">
+          <strong>¡Precio de mayoreo!</strong> Obtén un 5% de descuento en compras a partir de 6 pares.
+        </div>
+      </div>
+    </section>
+
+    <div class="status-banner" id="status-banner">
+      <span class="status-dot"></span>
+      <span id="status-banner-text">Conectando con inventario en vivo...</span>
     </div>
 
-    <div class="controls">
-      <input id="search-input" type="search" placeholder="Buscar modelo o categoría..." style="min-width:220px;flex:1;" />
-      <select id="sort-select">
-        <option value="orden">Orden de tienda</option>
-        <option value="precio-asc">Menor precio</option>
-        <option value="precio-desc">Mayor precio</option>
-      </select>
-      <div id="category-chips" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+    <!-- Controles móviles -->
+    <div class="mobile-controls">
+      <div class="mobile-chips-scroll" id="category-chips-mobile"></div>
+      <div class="mobile-filter-bar">
+        <button type="button" class="btn-secondary" id="toggle-mobile-filters">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+          <span>Filtros</span>
+        </button>
+        <select class="select-field" id="sort-select-mobile" aria-label="Ordenar catálogo">
+          <option value="orden">Orden de tienda</option>
+          <option value="precio-asc">Menor precio</option>
+          <option value="precio-desc">Mayor precio</option>
+        </select>
+      </div>
+      <div class="mobile-filter-panel" id="mobile-filter-panel">
+        <div class="filter-group">
+          <label class="filter-label" for="search-input-mobile">Buscar</label>
+          <input id="search-input-mobile" class="input-field" type="search" placeholder="Buscar modelo o categoría..." />
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Origen</span>
+          <div class="chip-list" id="origin-chips-mobile"></div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">Talla MX</span>
+          <div class="size-grid" id="size-chips-mobile"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <button type="button" class="btn-link-reset" id="reset-filters-mobile">Limpiar filtros</button>
+          <button type="button" class="btn-primary" id="apply-mobile-filters">Ver resultados</button>
+        </div>
+      </div>
     </div>
 
-    <section class="grid" id="catalog-grid"></section>
+    <!-- Layout escritorio: Sidebar 260px + Grid 3 columnas -->
+    <div class="catalog-layout">
+      <aside class="filters-sidebar" aria-label="Filtros del catálogo">
+        <div class="filter-group">
+          <label class="filter-label" for="search-input">Buscar</label>
+          <input id="search-input" class="input-field" type="search" placeholder="Modelo o categoría..." />
+        </div>
 
-    <section class="qr-box" id="business-info">
-      <h2 style="margin-top:0;font-family:Lexend,sans-serif;">Datos del negocio y QR</h2>
-      <p id="biz-hours"></p>
-      <p id="biz-zones"></p>
-      <p id="biz-address"></p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;">
-        <a id="biz-map-link" class="btn-secondary" target="_blank" rel="noopener">Abrir en Google Maps</a>
-        <a id="biz-wa-link" class="btn-primary" style="padding:10px 16px;text-decoration:none;" target="_blank" rel="noopener">WhatsApp directo</a>
+        <div class="filter-group">
+          <span class="filter-label">Categoría</span>
+          <div class="chip-list" id="category-chips"></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">Origen</span>
+          <div class="chip-list" id="origin-chips"></div>
+        </div>
+
+        <div class="filter-group">
+          <span class="filter-label">Talla MX</span>
+          <div class="size-grid" id="size-chips"></div>
+        </div>
+
+        <button type="button" class="btn-link-reset hidden" id="reset-filters-desktop">Limpiar filtros</button>
+
+        <div class="wholesale-card">
+          <div class="wholesale-card-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l8 4v6c0 5-3.5 9.5-8 10-4.5-.5-8-5-8-10V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+            <span>Pedidos a mayoristas</span>
+          </div>
+          <p id="sidebar-wholesale-text">Atención directa para pedidos de 6+ pares con <strong>5% de descuento</strong>. En +20 pares negocia precio con asesor.</p>
+        </div>
+      </aside>
+
+      <section aria-label="Resultados del catálogo">
+        <div class="catalog-toolbar">
+          <span class="results-count" id="results-count">Mostrando 0 modelos</span>
+          <div class="sort-desktop">
+            <label for="sort-select">Ordenar:</label>
+            <select id="sort-select" class="select-field">
+              <option value="orden">Orden de tienda</option>
+              <option value="precio-asc">Menor precio</option>
+              <option value="precio-desc">Mayor precio</option>
+            </select>
+          </div>
+        </div>
+
+        <section class="grid" id="catalog-grid"></section>
+      </section>
+    </div>
+
+    <!-- Datos del negocio, Mapa y QR -->
+    <section class="biz-section" id="business-info">
+      <div class="biz-grid">
+        <div class="biz-card">
+          <h2>Datos del negocio y entregas</h2>
+          <p class="biz-row" id="biz-hours">Horarios: Confirmar por WhatsApp</p>
+          <p class="biz-row" id="biz-zones">Cobertura: Chimalhuacán (retiro), Metro CDMX, envíos por paquetería</p>
+          <p class="biz-row" id="biz-address">Retiro: 1 Cda. de Benito Juárez Mz 1 Lt 3, San Lorenzo, Chimalhuacán, 56340</p>
+          <div class="biz-actions">
+            <a id="biz-map-link" class="btn-secondary" target="_blank" rel="noopener">Abrir en Google Maps</a>
+            <a id="biz-wa-link" class="btn-primary" target="_blank" rel="noopener">WhatsApp directo</a>
+          </div>
+          <div class="biz-qr-row">
+            <img id="biz-qr-img" alt="QR Bajío Sneakers" width="96" height="96" style="display:none;" />
+            <div>
+              <strong style="font-size:13px;display:block;margin-bottom:3px;">Escanea y comparte el catálogo</strong>
+              <span style="font-size:12px;color:var(--muted);">Abre el inventario en vivo desde cualquier celular.</span>
+            </div>
+          </div>
+        </div>
+        <div class="map-box">
+          <iframe id="biz-map-embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Ubicación Bajío Sneakers"></iframe>
+        </div>
       </div>
-      <div class="map-box"><iframe id="biz-map-embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
-      <div style="margin-top:14px;"><img id="biz-qr-img" alt="QR Bajío Sneakers" width="180" height="180" style="display:none;margin:0 auto;" /></div>
     </section>
   </main>
 
-  <aside class="drawer" id="cart-drawer">
-    <div class="drawer-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="margin:0;font-family:Lexend,sans-serif;">Tu apartado (60 min)</h3>
-        <button id="close-cart-btn">Cerrar</button>
+  <!-- VISTA CONFIRMACIÓN DE APARTADO (Escritorio + Móvil) -->
+  <section class="confirmation-view" id="confirmation-view" aria-live="polite">
+    <div class="conf-hero">
+      <div class="conf-hero-left">
+        <div class="conf-check" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div>
+          <div class="conf-meta">
+            <span class="conf-folio mono" id="conf-folio">Apartado #BJS-2026-0000</span>
+            <span class="pill-info mono" id="conf-ttl-pill">Válido por 60 min</span>
+          </div>
+          <h1 class="conf-title" id="conf-title">¡Recibimos tu apartado!</h1>
+          <p class="conf-sub">Tu selección de pares quedó registrada. Confirma por WhatsApp para concretar forma de entrega y pago.</p>
+        </div>
       </div>
-      <div id="cart-items"></div>
+      <div class="conf-hero-actions">
+        <button type="button" class="btn-secondary" id="conf-back-desktop">← Volver al catálogo</button>
+        <a class="btn-primary" id="conf-wa-desktop" href="#" target="_blank" rel="noopener">Confirmar por WhatsApp</a>
+      </div>
+    </div>
 
-      <label>Nombre completo
-        <input id="cliente-nombre" type="text" placeholder="Ej. Alejandro Morales" style="width:100%;margin-top:4px;" />
+    <!-- Estado en 3 pasos (Escritorio) -->
+    <div class="tracker-desktop" aria-label="Estado de la solicitud">
+      <div class="step-card done">
+        <span class="step-icon">✓</span>
+        <div>
+          <div class="step-title">1. Solicitud recibida</div>
+          <div class="step-desc mono" id="conf-time-step">Hoy</div>
+        </div>
+      </div>
+      <div class="step-card active">
+        <span class="step-icon">2</span>
+        <div>
+          <div class="step-title">2. Confirmación por WhatsApp</div>
+          <div class="step-desc">Confirmando entrega y pago</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <span class="step-icon">3</span>
+        <div>
+          <div class="step-title">3. Pago y entrega</div>
+          <div class="step-desc">Al concretar con asesor</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estado en 3 pasos (Móvil) -->
+    <div class="tracker-mobile" aria-label="Estado de la solicitud">
+      <div class="tracker-mobile-head">
+        <span>Estado del apartado</span>
+        <span style="color:var(--cobalt);font-size:12px;">Por confirmar</span>
+      </div>
+      <div class="tracker-bars">
+        <span class="tracker-bar done"></span>
+        <span class="tracker-bar active"></span>
+        <span class="tracker-bar"></span>
+      </div>
+      <div class="tracker-labels">
+        <span class="done">1. Recibida</span>
+        <span class="active">2. WhatsApp</span>
+        <span>3. Pago y entrega</span>
+      </div>
+    </div>
+
+    <div class="conf-grid">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <div class="conf-card tonal">
+          <h2>Detalles de contacto y entrega</h2>
+          <div class="conf-detail-grid">
+            <div>
+              <div class="conf-kv-label">Cliente</div>
+              <div class="conf-kv-value" id="conf-cliente">—</div>
+            </div>
+            <div>
+              <div class="conf-kv-label">Teléfono / WhatsApp</div>
+              <div class="conf-kv-value mono" id="conf-tel">—</div>
+            </div>
+            <div>
+              <div class="conf-kv-label">Modalidad de entrega</div>
+              <div class="conf-kv-value" id="conf-entrega">—</div>
+            </div>
+            <div>
+              <div class="conf-kv-label">Vigencia del apartado</div>
+              <div class="conf-kv-value mono" id="conf-vigencia">60 minutos</div>
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <div class="conf-kv-label">Pago al concretar</div>
+              <div class="conf-kv-value">Transferencia, depósito o efectivo vía WhatsApp con tu asesor.</div>
+            </div>
+          </div>
+          <div id="conf-notices" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <div class="conf-help-box">
+          <span>¿Necesitas ajustar una talla? Comparte tu folio <strong class="mono" id="conf-help-folio"></strong> por WhatsApp.</span>
+          <a class="mono" id="conf-help-wa" style="font-weight:600;color:var(--navy);text-decoration:none;" target="_blank" rel="noopener">+52 55 5197 5231</a>
+        </div>
+      </div>
+
+      <div class="conf-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h2>Resumen de solicitud</h2>
+          <span class="mono" style="font-size:13px;color:var(--muted);" id="conf-total-pares">0 pares</span>
+        </div>
+        <div id="conf-items-list" style="display:flex;flex-direction:column;gap:12px;"></div>
+        <div style="display:grid;gap:6px;font-size:14px;">
+          <div class="summary-row">
+            <span style="color:var(--muted);">Subtotal</span>
+            <strong class="mono" id="conf-subtotal">$0.00 MXN</strong>
+          </div>
+          <div class="summary-row">
+            <span style="color:var(--muted);" id="conf-desc-label">Descuento mayoreo (5%)</span>
+            <strong class="mono" style="color:var(--cobalt);" id="conf-descuento">$0.00 MXN</strong>
+          </div>
+          <div class="summary-row">
+            <span style="color:var(--muted);">Entrega</span>
+            <span class="mono" id="conf-envio-costo">$0.00 MXN</span>
+          </div>
+          <div class="summary-row summary-total">
+            <span>Total estimado</span>
+            <strong class="mono" style="font-size:18px;" id="conf-total">$0.00 MXN</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="conf-mobile-actions">
+      <a class="btn-primary" id="conf-wa-mobile" style="padding:13px 16px;font-size:15px;" href="#" target="_blank" rel="noopener">Confirmar por WhatsApp</a>
+      <button type="button" class="btn-secondary" id="conf-back-mobile" style="padding:12px 16px;">← Volver al catálogo</button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">Bajío Sneakers</div>
+        <div class="footer-sub">Pedidos y atención directa por WhatsApp · <span class="mono">+52 55 5197 5231</span></div>
+      </div>
+      <div class="footer-links">
+        <a href="#catalogo" id="foot-catalogo">Catálogo</a>
+        <a href="#mayoreo" id="foot-mayoreo">Mayoreo (-5% desde 6 pares)</a>
+        <a href="#business-info" id="foot-negocio">Entregas y QR</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- DRAWER CARRITO -->
+  <aside class="drawer" id="cart-drawer" aria-label="Carrito y apartado">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <h3>Tu apartado (60 min)</h3>
+          <span class="form-hint">Confirma tus datos para registrar el folio.</span>
+        </div>
+        <button type="button" class="btn-secondary" id="close-cart-btn">Cerrar</button>
+      </div>
+
+      <div id="cart-items" style="display:flex;flex-direction:column;gap:10px;"></div>
+
+      <label class="form-label">Nombre completo
+        <input id="cliente-nombre" class="input-field" type="text" placeholder="Ej. Alejandro Morales" />
+        <span class="form-hint">Mínimo nombre y apellido.</span>
       </label>
-      <label>Teléfono / WhatsApp
-        <input id="cliente-tel" type="tel" placeholder="Ej. 5551975231" style="width:100%;margin-top:4px;" />
+
+      <label class="form-label">Teléfono / WhatsApp
+        <input id="cliente-tel" class="input-field mono" type="tel" placeholder="Ej. 5551975231" />
+        <span class="form-hint">10 dígitos numéricos (acepta espacios, guiones o +52).</span>
       </label>
-      <label>Modalidad de entrega
-        <select id="entrega-tipo" style="width:100%;margin-top:4px;">
+
+      <label class="form-label">Modalidad de entrega
+        <select id="entrega-tipo" class="select-field">
           <option value="RECOLECCION">Recolección en local (Chimalhuacán, 56340) — $0 MXN</option>
           <option value="PUNTO_METRO">Punto Metro CDMX (estación a convenir) — $0 MXN fijo</option>
           <option value="ENVIO_PAQUETERIA">Envío por paquetería (CP 5 dígitos obligatorio)</option>
         </select>
       </label>
-      <label id="metro-wrap" style="display:none;">Estación de Metro CDMX sugerida
-        <input id="estacion-metro" type="text" placeholder="Ej. Pantitlán, Chabacano..." style="width:100%;margin-top:4px;" />
+
+      <label class="form-label" id="metro-wrap" style="display:none;">Estación de Metro CDMX sugerida
+        <input id="estacion-metro" class="input-field" type="text" placeholder="Ej. Pantitlán, Chabacano..." />
       </label>
-      <label id="cp-wrap" style="display:none;">Código Postal (5 dígitos, obligatorio para envío)
-        <input id="cliente-cp" type="text" inputmode="numeric" maxlength="5" placeholder="Ej. 06700" style="width:100%;margin-top:4px;" />
+
+      <label class="form-label" id="cp-wrap" style="display:none;">Código Postal (5 dígitos)
+        <input id="cliente-cp" class="input-field mono" type="text" inputmode="numeric" maxlength="5" placeholder="Ej. 06700" />
+        <span class="form-hint">Obligatorio únicamente para envío por paquetería.</span>
       </label>
 
       <div class="summary-box" id="cart-summary"></div>
-      <button class="btn-primary" id="confirm-btn" style="padding:12px;">Apartar y abrir WhatsApp</button>
+      <button type="button" class="btn-primary" id="confirm-btn" style="padding:12px 16px;font-size:14px;">Apartar y abrir WhatsApp</button>
       <div id="confirm-result"></div>
     </div>
   </aside>
@@ -356,8 +1764,11 @@
       config: null,
       modelos: [],
       categoria: "Todos",
+      origenFiltro: "Todos",
+      tallaFiltro: "Todas",
       busqueda: "",
       orden: "orden",
+      simularMayoreo: false,
       seleccionTalla: {},
       seleccionCantidad: {},
       fotoIndex: {},
@@ -370,6 +1781,27 @@
     function money(n) {
       const cur = document.getElementById("currency-select").value || "MXN";
       return `$${Number(n || 0).toFixed(2)} ${cur}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function normalizarEntrega(raw) {
+      const k = String(raw || "").trim().toUpperCase();
+      if (k === "RETIRO" || k === "RECOLECCION") return "RECOLECCION";
+      if (k === "METRO" || k === "PUNTO_METRO") return "PUNTO_METRO";
+      if (k === "ENVIO" || k === "ENVIO_PAQUETERIA") return "ENVIO_PAQUETERIA";
+      return "RECOLECCION";
+    }
+
+    function limpiarTelefono(raw) {
+      let s = String(raw || "").trim().replace(/[\s\-().]/g, "");
+      if (s.startsWith("+52")) s = s.slice(3);
+      else if (s.length === 12 && s.startsWith("52")) s = s.slice(2);
+      return s;
     }
 
     function extractDriveId(url) {
@@ -462,8 +1894,15 @@
       pushSource(m.imagenes);
       pushSource(m.fotos_extra);
       pushSource(m.drive_file_id);
-      const unique = [...new Set(rawList)].filter(url => !state.brokenPhotos[url]);
-      return unique;
+      return [...new Set(rawList)].filter(url => !state.brokenPhotos[url]);
+    }
+
+    function getModelThumbnail(modeloNombre) {
+      const m = state.modelos.find(item => item.modelo === modeloNombre);
+      if (!m) return "";
+      const photos = getModelPhotos(m);
+      if (!photos.length) return "";
+      return state.photoFallback[photos[0]] || photos[0];
     }
 
     function getOrigenLabel(m) {
@@ -492,10 +1931,134 @@
       return state.idempotencyKey;
     }
 
+    function updateSimulatorButtons() {
+      const cfg = state.config || {};
+      const minMayoreo = Number(cfg.minimo_mayoreo || 6);
+      const pctMayoreo = Math.round(Number(cfg.descuento_mayoreo || 0.05) * 100);
+      const btnMen = document.getElementById("sim-menudeo-btn");
+      const btnMay = document.getElementById("sim-mayoreo-btn");
+      btnMen.textContent = `1–${minMayoreo - 1} pares · Menudeo`;
+      btnMay.textContent = `${minMayoreo}+ pares · Mayoreo -${pctMayoreo}%`;
+      btnMen.classList.toggle("active", !state.simularMayoreo);
+      btnMay.classList.toggle("active", state.simularMayoreo);
+    }
+
+    function showCatalogView() {
+      document.getElementById("confirmation-view").classList.remove("active");
+      document.getElementById("catalog-view").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showConfirmationView(data, nombreRaw, telLimpio, tipoEntrega, cpRaw, estacionMetro) {
+      const cfg = state.config || {};
+      const minVigencia = Number(data.minutos_apartado || cfg.minutos_apartado || 60);
+      const primerNombre = nombreRaw.split(/\s+/)[0] || "cliente";
+      const folio = data.folio || state.idempotencyKey;
+      const waNumero = String(cfg.whatsapp || "525551975231").replace(/\D/g, "");
+      const waUrl = data.whatsapp_url || `https://wa.me/${waNumero}`;
+
+      const entregaResp = normalizarEntrega(data.tipo_entrega || tipoEntrega);
+      const cpResp = String(data.codigo_postal || (entregaResp === "ENVIO_PAQUETERIA" ? cpRaw : "")).trim();
+      const metroResp = String(data.estacion_metro || (entregaResp === "PUNTO_METRO" ? estacionMetro : "")).trim();
+
+      let textoEntrega = "Recolección en local — San Lorenzo Chimalhuacán, CP 56340 ($0.00 MXN)";
+      let costoEnvioTxt = "$0.00 MXN";
+      if (entregaResp === "PUNTO_METRO") {
+        textoEntrega = metroResp
+          ? `Punto Metro CDMX — Estación ${metroResp} ($0.00 MXN fijo)`
+          : "Punto Metro CDMX — Estación a convenir ($0.00 MXN fijo)";
+        costoEnvioTxt = "$0.00 MXN";
+      } else if (entregaResp === "ENVIO_PAQUETERIA") {
+        textoEntrega = `Envío por paquetería — CP ${cpResp || "por confirmar"}`;
+        costoEnvioTxt = "Por cotizar";
+      }
+
+      const ahora = new Date();
+      const horaTxt = ahora.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+      let vigenciaTxt = `${minVigencia} minutos`;
+      if (data.vence_en) {
+        const expDate = new Date(data.vence_en);
+        if (!isNaN(expDate.getTime())) {
+          const expHora = expDate.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
+          vigenciaTxt = `${minVigencia} min (hasta ${expHora} hrs)`;
+        }
+      }
+
+      document.getElementById("conf-folio").textContent = `Apartado ${folio}`;
+      document.getElementById("conf-ttl-pill").textContent = `Válido por ${minVigencia} min`;
+      document.getElementById("conf-title").textContent = `¡Recibimos tu apartado, ${primerNombre}!`;
+      document.getElementById("conf-time-step").textContent = `Hoy · ${horaTxt} hrs`;
+      document.getElementById("conf-cliente").textContent = nombreRaw;
+      document.getElementById("conf-tel").textContent = telLimpio;
+      document.getElementById("conf-entrega").textContent = textoEntrega;
+      document.getElementById("conf-vigencia").textContent = vigenciaTxt;
+      document.getElementById("conf-help-folio").textContent = folio;
+
+      const helpWa = document.getElementById("conf-help-wa");
+      helpWa.href = `https://wa.me/${waNumero}`;
+      document.getElementById("conf-wa-desktop").href = waUrl;
+      document.getElementById("conf-wa-mobile").href = waUrl;
+
+      const notices = [];
+      if (data.deduplicado) {
+        notices.push(`<div class="status-banner" style="margin:0;"><span>Pedido existente recuperado sin duplicar.</span></div>`);
+      }
+      if (data.requiere_negociacion) {
+        notices.push(`<div class="conf-note-cobalt">Pedido mayor a ${UMBRAL_NEGOCIACION_PARES} pares: puedes negociar el precio con el asesor dependiendo de la cantidad.</div>`);
+      }
+      document.getElementById("conf-notices").innerHTML = notices.join("");
+
+      const detalle = Array.isArray(data.detalle) && data.detalle.length
+        ? data.detalle
+        : state.cart.map(i => ({
+            sku: i.sku,
+            modelo: i.modelo,
+            talla_mx: i.talla_mx,
+            cantidad: i.cantidad,
+            importe: i.cantidad * i.precio
+          }));
+
+      document.getElementById("conf-total-pares").textContent = `${Number(data.total_pares || 0)} ${Number(data.total_pares || 0) === 1 ? "par" : "pares"}`;
+      document.getElementById("conf-items-list").innerHTML = detalle.map(item => {
+        const thumb = getModelThumbnail(item.modelo);
+        const importe = Number(item.importe != null ? item.importe : Number(item.cantidad || 0) * Number(item.precio_unitario || 0));
+        return `
+          <div class="conf-item">
+            <div class="conf-item-thumb">
+              ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.modelo)}" loading="lazy" />` : `<span>Sin foto</span>`}
+            </div>
+            <div style="min-width:0;">
+              <strong style="font-size:14px;display:block;">${escapeHtml(item.modelo)}</strong>
+              <span class="mono" style="font-size:12px;color:var(--muted);">Talla ${escapeHtml(item.talla_mx)} MX · ×${Number(item.cantidad || 0)}</span>
+            </div>
+            <strong class="mono" style="font-size:14px;white-space:nowrap;">${money(importe)}</strong>
+          </div>
+        `;
+      }).join("");
+
+      const subtotalSrv = Number(data.subtotal_base || 0);
+      const descSrv = Number(data.descuento_monto || 0);
+      const totalSrv = Number(data.total_final || 0);
+      const pctLabel = Number(data.descuento_pct || Math.round(((cfg.descuento_mayoreo || 0.05) * 100)));
+
+      document.getElementById("conf-subtotal").textContent = money(subtotalSrv);
+      document.getElementById("conf-desc-label").textContent = descSrv > 0 ? `Descuento mayoreo (${pctLabel}%)` : `Descuento mayoreo (${pctLabel}% desde ${cfg.minimo_mayoreo || 6} pares)`;
+      document.getElementById("conf-descuento").textContent = descSrv > 0 ? `-${money(descSrv)}` : money(0);
+      document.getElementById("conf-envio-costo").textContent = costoEnvioTxt;
+      document.getElementById("conf-total").textContent = money(totalSrv);
+
+      document.getElementById("cart-drawer").classList.remove("open");
+      document.getElementById("catalog-view").classList.add("hidden");
+      document.getElementById("confirmation-view").classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     async function loadData() {
       const banner = document.getElementById("status-banner");
+      const bannerText = document.getElementById("status-banner-text");
       if (!API_URL.startsWith("http")) {
-        banner.textContent = "Configura API_URL con tu enlace /exec de Apps Script para cargar inventario real.";
+        banner.classList.add("error");
+        bannerText.textContent = "Configura API_URL con tu enlace /exec de Apps Script para cargar inventario real.";
         return;
       }
       try {
@@ -509,18 +2072,23 @@
 
         state.config = cat.config;
         state.modelos = cat.modelos || [];
-        const minMayoreo = (cat.config && cat.config.minimo_mayoreo) || 6;
-        const pctMayoreo = Math.round(((cat.config && cat.config.descuento_mayoreo) || 0.05) * 100);
-        const mensajeMayoreo = `¡Precio de mayoreo! Obtén un ${pctMayoreo}% de descuento en compras a partir de ${minMayoreo} pares.`;
+        const minMayoreo = Number((cat.config && cat.config.minimo_mayoreo) || 6);
+        const pctMayoreo = Math.round(Number((cat.config && cat.config.descuento_mayoreo) || 0.05) * 100);
+        const waNumero = String((cat.config && cat.config.whatsapp) || "525551975231").replace(/\D/g, "");
 
         document.getElementById("store-name").textContent = cat.config.nombre_tienda || "Bajío Sneakers";
-        document.getElementById("topbar").textContent = mensajeMayoreo;
+        document.getElementById("topbar").textContent = `Mayoreo -${pctMayoreo}% desde ${minMayoreo} pares · Pedidos +${UMBRAL_NEGOCIACION_PARES} pares con asesor`;
         document.getElementById("sim-text").innerHTML =
           `<strong>¡Precio de mayoreo!</strong> Obtén un ${pctMayoreo}% de descuento en compras a partir de ${minMayoreo} pares.`;
+        document.getElementById("hero-subtitle").innerHTML =
+          `Combina modelos y tallas. Obtén <strong>${pctMayoreo}% de descuento</strong> a partir de ${minMayoreo} pares; pedidos mayores a ${UMBRAL_NEGOCIACION_PARES} pares con negociación directa con asesor.`;
+        document.getElementById("sidebar-wholesale-text").innerHTML =
+          `Atención directa para pedidos de ${minMayoreo}+ pares con <strong>${pctMayoreo}% de descuento</strong>. En +${UMBRAL_NEGOCIACION_PARES} pares negocia precio con asesor.`;
+        document.getElementById("header-wa-link").href = `https://wa.me/${waNumero}`;
 
         const sel = document.getElementById("currency-select");
         const monedas = (biz && biz.monedas_disponibles) || [cat.config.moneda || "MXN"];
-        sel.innerHTML = monedas.map(m => `<option value="${m}">${m}</option>`).join("");
+        sel.innerHTML = monedas.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
 
         renderBusiness(biz && biz.ok ? biz : {
           horarios: cat.config.horarios,
@@ -528,14 +2096,20 @@
           direccion_retiro: cat.config.direccion_retiro,
           mapa_link_url: cat.config.mapa_link_url,
           mapa_embed_url: cat.config.mapa_embed_url,
-          whatsapp_url: `https://wa.me/${cat.config.whatsapp}`
+          whatsapp_url: `https://wa.me/${waNumero}`
         });
 
-        renderCategories();
+        updateSimulatorButtons();
+        renderFilters();
         renderCatalog();
-        banner.textContent = `Inventario en vivo · ${state.modelos.length} modelos disponibles`;
+        banner.classList.remove("error");
+        banner.classList.add("live");
+        bannerText.textContent = `Inventario en vivo · ${state.modelos.length} modelos disponibles`;
+        document.getElementById("hero-model-count").textContent = `${state.modelos.length} ${state.modelos.length === 1 ? "modelo disponible" : "modelos disponibles"}`;
       } catch (err) {
-        banner.textContent = `No se pudo cargar el inventario: ${err.message}`;
+        banner.classList.remove("live");
+        banner.classList.add("error");
+        bannerText.textContent = `No se pudo cargar el inventario: ${err.message}`;
       }
     }
 
@@ -553,34 +2127,108 @@
       }
     }
 
-    function renderCategories() {
+    function hasActiveFilters() {
+      return state.categoria !== "Todos" ||
+        state.origenFiltro !== "Todos" ||
+        state.tallaFiltro !== "Todas" ||
+        state.busqueda.trim() !== "";
+    }
+
+    function resetAllFilters() {
+      state.categoria = "Todos";
+      state.origenFiltro = "Todos";
+      state.tallaFiltro = "Todas";
+      state.busqueda = "";
+      document.getElementById("search-input").value = "";
+      document.getElementById("search-input-mobile").value = "";
+      renderFilters();
+      renderCatalog();
+    }
+
+    function renderFilters() {
       const cats = ["Todos", ...new Set(state.modelos.map(m => m.categoria).filter(Boolean))];
-      const wrap = document.getElementById("category-chips");
-      wrap.innerHTML = cats.map(c =>
-        `<button class="chip ${state.categoria === c ? "active" : ""}" data-cat="${c}">${c}</button>`
+      const catHtml = cats.map(c =>
+        `<button type="button" class="chip ${state.categoria === c ? "active" : ""}" data-cat="${escapeHtml(c)}">${escapeHtml(c)}</button>`
       ).join("");
-      wrap.querySelectorAll(".chip").forEach(btn => {
-        btn.onclick = () => {
-          state.categoria = btn.dataset.cat;
-          renderCategories();
-          renderCatalog();
-        };
+
+      const catDesktop = document.getElementById("category-chips");
+      const catMobile = document.getElementById("category-chips-mobile");
+      catDesktop.innerHTML = catHtml;
+      catMobile.innerHTML = catHtml;
+      [catDesktop, catMobile].forEach(wrap => {
+        wrap.querySelectorAll(".chip").forEach(btn => {
+          btn.onclick = () => {
+            state.categoria = btn.dataset.cat;
+            renderFilters();
+            renderCatalog();
+          };
+        });
       });
+
+      const origenes = ["Todos", "NAC", "IMP"];
+      const originLabel = o => (o === "NAC" ? "NAC · Nacional" : o === "IMP" ? "IMP · Importado" : "Todos");
+      const origHtml = origenes.map(o =>
+        `<button type="button" class="chip ${state.origenFiltro === o ? "active" : ""}" data-origin="${o}">${originLabel(o)}</button>`
+      ).join("");
+      const origDesktop = document.getElementById("origin-chips");
+      const origMobile = document.getElementById("origin-chips-mobile");
+      origDesktop.innerHTML = origHtml;
+      origMobile.innerHTML = origHtml;
+      [origDesktop, origMobile].forEach(wrap => {
+        wrap.querySelectorAll(".chip").forEach(btn => {
+          btn.onclick = () => {
+            state.origenFiltro = btn.dataset.origin;
+            renderFilters();
+            renderCatalog();
+          };
+        });
+      });
+
+      const tallasSet = new Set();
+      state.modelos.forEach(m => (m.tallas || []).forEach(t => { if (t.talla_mx) tallasSet.add(String(t.talla_mx)); }));
+      const tallas = ["Todas", ...Array.from(tallasSet).sort((a, b) => Number(a) - Number(b))];
+      const tallaHtml = tallas.map(t =>
+        `<button type="button" class="size-filter-btn mono ${state.tallaFiltro === t ? "active" : ""}" data-size="${escapeHtml(t)}">${t === "Todas" ? "Todas" : escapeHtml(t)}</button>`
+      ).join("");
+      const sizeDesktop = document.getElementById("size-chips");
+      const sizeMobile = document.getElementById("size-chips-mobile");
+      sizeDesktop.innerHTML = tallaHtml;
+      sizeMobile.innerHTML = tallaHtml;
+      [sizeDesktop, sizeMobile].forEach(wrap => {
+        wrap.querySelectorAll(".size-filter-btn").forEach(btn => {
+          btn.onclick = () => {
+            state.tallaFiltro = btn.dataset.size;
+            renderFilters();
+            renderCatalog();
+          };
+        });
+      });
+
+      document.getElementById("reset-filters-desktop").classList.toggle("hidden", !hasActiveFilters());
     }
 
     function renderCatalog() {
       const q = state.busqueda.toLowerCase().trim();
+      const pctMayoreo = Number((state.config && state.config.descuento_mayoreo) || 0.05);
+      const pctLabel = Math.round(pctMayoreo * 100);
+
       let list = state.modelos.filter(m => {
         const okCat = state.categoria === "Todos" || m.categoria === state.categoria;
         const okText = !q || `${m.modelo} ${m.categoria}`.toLowerCase().includes(q);
-        return okCat && okText;
+        const orig = getOrigenLabel(m);
+        const okOrig = state.origenFiltro === "Todos" || orig === state.origenFiltro;
+        const okTalla = state.tallaFiltro === "Todas" || (m.tallas || []).some(t => String(t.talla_mx) === state.tallaFiltro && t.disponible > 0);
+        return okCat && okText && okOrig && okTalla;
       });
       if (state.orden === "precio-asc") list.sort((a, b) => a.precio_menudeo - b.precio_menudeo);
       if (state.orden === "precio-desc") list.sort((a, b) => b.precio_menudeo - a.precio_menudeo);
 
+      document.getElementById("results-count").textContent = `Mostrando ${list.length} ${list.length === 1 ? "modelo" : "modelos"}`;
+
       const grid = document.getElementById("catalog-grid");
       grid.innerHTML = list.map((m, idx) => {
-        const chosenSku = state.seleccionTalla[m.modelo] || (m.tallas[0] && m.tallas[0].sku) || "";
+        const defaultTalla = (state.tallaFiltro !== "Todas" && m.tallas.find(t => String(t.talla_mx) === state.tallaFiltro)) || m.tallas[0];
+        const chosenSku = state.seleccionTalla[m.modelo] || (defaultTalla && defaultTalla.sku) || "";
         state.seleccionTalla[m.modelo] = chosenSku;
         const tallaActiva = m.tallas.find(t => t.sku === chosenSku) || m.tallas[0];
         const maxDisp = Math.max(1, Number((tallaActiva && tallaActiva.disponible) || 1));
@@ -602,16 +2250,20 @@
         const esNuevo = badgeNorm === "nuevo" && !["oferta", "nac", "imp"].includes(badgeNorm);
         const origenLabel = getOrigenLabel(m);
 
+        const precioMayoreoPreview = Number((precioActual * (1 - pctMayoreo)).toFixed(2));
+        const precioMostrado = state.simularMayoreo ? precioMayoreoPreview : precioActual;
+
+        // Selector de cantidad SIN tope de 10 (todos los pares disponibles de la talla)
         const qtyOptions = Array.from({ length: maxDisp }, (_, i) => i + 1)
           .map(n => `<option value="${n}" ${n === chosenQty ? "selected" : ""}>${n} ${n === 1 ? "par" : "pares"}</option>`)
           .join("");
 
         const galleryControls = photos.length > 1 ? `
-          <button type="button" class="gallery-btn prev" data-model="${m.modelo}" data-dir="-1" aria-label="Foto anterior">‹</button>
-          <button type="button" class="gallery-btn next" data-model="${m.modelo}" data-dir="1" aria-label="Foto siguiente">›</button>
+          <button type="button" class="gallery-btn prev" data-model="${escapeHtml(m.modelo)}" data-dir="-1" aria-label="Foto anterior">‹</button>
+          <button type="button" class="gallery-btn next" data-model="${escapeHtml(m.modelo)}" data-dir="1" aria-label="Foto siguiente">›</button>
           <div class="gallery-dots">
             ${photos.map((_, pIdx) => `
-              <button type="button" class="gallery-dot ${pIdx === currentPhotoIdx ? "active" : ""}" data-model="${m.modelo}" data-photo="${pIdx}" aria-label="Foto ${pIdx + 1}"></button>
+              <button type="button" class="gallery-dot ${pIdx === currentPhotoIdx ? "active" : ""}" data-model="${escapeHtml(m.modelo)}" data-photo="${pIdx}" aria-label="Foto ${pIdx + 1}"></button>
             `).join("")}
           </div>
         ` : "";
@@ -620,39 +2272,48 @@
           <article class="card">
             <div class="gallery">
               ${displaySrc
-                ? `<img src="${displaySrc}" data-original-src="${currentPhoto}" data-model="${m.modelo}" alt="${m.modelo}" loading="lazy" onerror="handlePhotoError(this)" />`
+                ? `<img src="${escapeHtml(displaySrc)}" data-original-src="${escapeHtml(currentPhoto)}" data-model="${escapeHtml(m.modelo)}" alt="${escapeHtml(m.modelo)}" loading="lazy" onerror="handlePhotoError(this)" />`
                 : `<div class="gallery-fallback">Foto no disponible</div>`}
               ${galleryControls}
             </div>
             <div class="badges">
-              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <div class="badge-group">
                 ${esNuevo ? `<span class="badge badge-nuevo">NUEVO</span>` : ""}
                 ${esOferta ? `<span class="badge badge-oferta">OFERTA</span>` : ""}
                 ${origenLabel ? `<span class="badge badge-origen">${origenLabel}</span>` : ""}
               </div>
-              <span class="mono">${m.total_disponible} pares</span>
+              <span class="stock-pill mono">${m.total_disponible} pares</span>
             </div>
-            <h3 class="title">${m.modelo}</h3>
+            <h3 class="title">${escapeHtml(m.modelo)}</h3>
             <div class="price-row">
-              <span class="price mono">${money(m.precio_menudeo)}</span>
-              ${esOferta ? `<span class="old-price mono">${money(precioAnterior)}</span>` : ""}
+              <span class="price mono">${money(precioMostrado)}</span>
+              ${state.simularMayoreo
+                ? `<span class="old-price mono">${money(precioActual)}</span><span class="mayoreo-hint mono">-${pctLabel}%</span>`
+                : esOferta
+                  ? `<span class="old-price mono">${money(precioAnterior)}</span>`
+                  : `<span class="price-unit">por par</span>`}
             </div>
             <div class="tallas">
               ${m.tallas.map(t => `
-                <button class="talla-btn mono ${t.sku === chosenSku ? "selected" : ""}" data-model="${m.modelo}" data-sku="${t.sku}">
-                  ${t.talla_mx} (${t.disponible})
+                <button type="button" class="talla-btn mono ${t.sku === chosenSku ? "selected" : ""}" data-model="${escapeHtml(m.modelo)}" data-sku="${escapeHtml(t.sku)}">
+                  ${escapeHtml(t.talla_mx)} (${t.disponible})
                 </button>
               `).join("")}
             </div>
             <div class="add-row">
-              <select class="qty-select mono" data-model="${m.modelo}" aria-label="Cantidad de pares">
+              <select class="qty-select mono" data-model="${escapeHtml(m.modelo)}" aria-label="Cantidad de pares">
                 ${qtyOptions}
               </select>
-              <button class="btn-primary add-btn" data-idx="${idx}">Agregar al carrito</button>
+              <button type="button" class="btn-primary add-btn" data-idx="${idx}">Agregar al carrito</button>
             </div>
           </article>
         `;
-      }).join("") || "<p>No hay modelos que coincidan con el filtro.</p>";
+      }).join("") || `
+        <div class="empty-state">
+          <p style="margin:0 0 10px;">No hay modelos que coincidan con los filtros seleccionados.</p>
+          <button type="button" class="btn-secondary" onclick="resetAllFilters()">Mostrar todo el catálogo</button>
+        </div>
+      `;
 
       grid.querySelectorAll(".gallery-btn").forEach(btn => {
         btn.onclick = () => {
@@ -727,6 +2388,7 @@
             });
           }
           renderCart();
+          document.getElementById("cart-drawer").classList.add("open");
         };
       });
     }
@@ -734,8 +2396,8 @@
     function computeTotals() {
       const pares = state.cart.reduce((s, i) => s + i.cantidad, 0);
       const subtotal = state.cart.reduce((s, i) => s + i.cantidad * i.precio, 0);
-      const minMayoreo = (state.config && state.config.minimo_mayoreo) || 6;
-      const pct = (state.config && state.config.descuento_mayoreo) || 0.05;
+      const minMayoreo = Number((state.config && state.config.minimo_mayoreo) || 6);
+      const pct = Number((state.config && state.config.descuento_mayoreo) || 0.05);
       const aplica = pares >= minMayoreo;
       const descuento = aplica ? Number((subtotal * pct).toFixed(2)) : 0;
       const total = Number((subtotal - descuento).toFixed(2));
@@ -748,22 +2410,30 @@
       document.getElementById("cart-count").textContent = t.pares;
       document.getElementById("sim-preview").textContent = t.aplica
         ? `Mayoreo activo (-${Math.round(t.pct * 100)}%)`
-        : `Menudeo (${t.pares} par${t.pares === 1 ? "" : "es"})`;
+        : state.simularMayoreo
+          ? `Vista previa -${Math.round(t.pct * 100)}% (${t.minMayoreo}+ pares)`
+          : `Menudeo (${t.pares} ${t.pares === 1 ? "par" : "pares"})`;
 
       const itemsWrap = document.getElementById("cart-items");
-      itemsWrap.innerHTML = state.cart.map((item, i) => `
-        <div class="cart-item">
-          <div>
-            <strong>${item.modelo}</strong><br/>
-            <small class="mono">Talla ${item.talla_mx} · ${money(item.precio)}</small>
+      itemsWrap.innerHTML = state.cart.map((item, i) => {
+        const thumb = getModelThumbnail(item.modelo);
+        return `
+          <div class="cart-item">
+            <div class="cart-thumb">
+              ${thumb ? `<img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.modelo)}" loading="lazy" />` : `<span>Foto</span>`}
+            </div>
+            <div style="min-width:0;">
+              <strong style="font-size:13px;display:block;">${escapeHtml(item.modelo)}</strong>
+              <small class="mono" style="color:var(--muted);">Talla ${escapeHtml(item.talla_mx)} · ${money(item.precio)}</small>
+            </div>
+            <div class="qty-stepper">
+              <button type="button" class="qty-step-btn" data-op="-" data-i="${i}" aria-label="Disminuir">−</button>
+              <span class="mono" style="min-width:20px;text-align:center;">${item.cantidad}</span>
+              <button type="button" class="qty-step-btn" data-op="+" data-i="${i}" aria-label="Aumentar">+</button>
+            </div>
           </div>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <button data-op="-" data-i="${i}">-</button>
-            <span class="mono">${item.cantidad}</span>
-            <button data-op="+" data-i="${i}">+</button>
-          </div>
-        </div>
-      `).join("") || "<p>Tu carrito está vacío.</p>";
+        `;
+      }).join("") || `<p style="color:var(--muted);margin:8px 0;">Tu carrito está vacío. Selecciona talla y cantidad en el catálogo.</p>`;
 
       itemsWrap.querySelectorAll("button").forEach(btn => {
         btn.onclick = () => {
@@ -784,56 +2454,97 @@
           : "Recolección en local (San Lorenzo Chimalhuacán, 56340): costo $0 MXN.";
 
       const avisoVolumen = t.requiereNegociacion
-        ? "Pedido mayor a 20 pares: puedes negociar el precio con el asesor dependiendo de la cantidad del pedido."
+        ? `Pedido mayor a ${UMBRAL_NEGOCIACION_PARES} pares: puedes negociar el precio con el asesor dependiendo de la cantidad del pedido.`
         : "";
 
       document.getElementById("cart-summary").innerHTML = `
-        <div>Pares: <strong class="mono">${t.pares}</strong></div>
-        <div>Subtotal: <strong class="mono">${money(t.subtotal)}</strong></div>
-        <div>Descuento mayoreo: <strong class="mono">${t.aplica ? "-" + money(t.descuento) : money(0)} (aplica en mayoreo ${t.minMayoreo} o más pares)</strong></div>
-        <div>Total estimado: <strong class="mono">${money(t.total)}</strong></div>
-        <small>${notaEntrega}</small>
+        <div class="summary-row"><span>Pares</span><strong class="mono">${t.pares}</strong></div>
+        <div class="summary-row"><span>Subtotal</span><strong class="mono">${money(t.subtotal)}</strong></div>
+        <div class="summary-row"><span>Descuento mayoreo (${Math.round(t.pct * 100)}%)</span><strong class="mono" style="color:${t.aplica ? "var(--cobalt)" : "var(--muted)"};">${t.aplica ? "-" + money(t.descuento) : money(0)}</strong></div>
+        <div class="summary-row summary-total"><span>Total estimado</span><strong class="mono">${money(t.total)}</strong></div>
+        <small style="color:var(--muted);">${notaEntrega}</small>
+        <small style="color:var(--muted);">Vigencia del apartado: <strong>60 minutos</strong>.</small>
         ${avisoVolumen ? `<small style="color:var(--cobalt);font-weight:600;">${avisoVolumen}</small>` : ""}
       `;
     }
 
-    function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
-      }[c]));
-    }
-
-    function normalizarEntrega(raw) {
-      const k = String(raw || "").trim().toUpperCase();
-      if (k === "RETIRO" || k === "RECOLECCION") return "RECOLECCION";
-      if (k === "METRO" || k === "PUNTO_METRO") return "PUNTO_METRO";
-      if (k === "ENVIO" || k === "ENVIO_PAQUETERIA") return "ENVIO_PAQUETERIA";
-      return "RECOLECCION";
-    }
-
-    function limpiarTelefono(raw) {
-      let s = String(raw || "").trim().replace(/[\s\-().]/g, "");
-      if (s.startsWith("+52")) s = s.slice(3);
-      else if (s.length === 12 && s.startsWith("52")) s = s.slice(2);
-      return s;
-    }
+    // Event bindings
+    document.getElementById("sim-menudeo-btn").onclick = () => {
+      state.simularMayoreo = false;
+      updateSimulatorButtons();
+      renderCatalog();
+      renderCart();
+    };
+    document.getElementById("sim-mayoreo-btn").onclick = () => {
+      state.simularMayoreo = true;
+      updateSimulatorButtons();
+      renderCatalog();
+      renderCart();
+    };
 
     document.getElementById("entrega-tipo").onchange = e => {
       const tipo = normalizarEntrega(e.target.value);
-      document.getElementById("metro-wrap").style.display = tipo === "PUNTO_METRO" ? "block" : "none";
-      document.getElementById("cp-wrap").style.display = tipo === "ENVIO_PAQUETERIA" ? "block" : "none";
+      document.getElementById("metro-wrap").style.display = tipo === "PUNTO_METRO" ? "flex" : "none";
+      document.getElementById("cp-wrap").style.display = tipo === "ENVIO_PAQUETERIA" ? "flex" : "none";
       renderCart();
     };
-    document.getElementById("search-input").oninput = e => { state.busqueda = e.target.value; renderCatalog(); };
-    document.getElementById("sort-select").onchange = e => { state.orden = e.target.value; renderCatalog(); };
+
+    document.getElementById("search-input").oninput = e => {
+      state.busqueda = e.target.value;
+      document.getElementById("search-input-mobile").value = e.target.value;
+      renderFilters();
+      renderCatalog();
+    };
+    document.getElementById("search-input-mobile").oninput = e => {
+      state.busqueda = e.target.value;
+      document.getElementById("search-input").value = e.target.value;
+      renderFilters();
+      renderCatalog();
+    };
+
+    function syncSort(val) {
+      state.orden = val;
+      document.getElementById("sort-select").value = val;
+      document.getElementById("sort-select-mobile").value = val;
+      renderCatalog();
+    }
+    document.getElementById("sort-select").onchange = e => syncSort(e.target.value);
+    document.getElementById("sort-select-mobile").onchange = e => syncSort(e.target.value);
+
+    document.getElementById("toggle-mobile-filters").onclick = () => {
+      document.getElementById("mobile-filter-panel").classList.toggle("open");
+    };
+    document.getElementById("apply-mobile-filters").onclick = () => {
+      document.getElementById("mobile-filter-panel").classList.remove("open");
+    };
+    document.getElementById("reset-filters-desktop").onclick = resetAllFilters;
+    document.getElementById("reset-filters-mobile").onclick = resetAllFilters;
+
     document.getElementById("open-cart-btn").onclick = () => document.getElementById("cart-drawer").classList.add("open");
     document.getElementById("close-cart-btn").onclick = () => document.getElementById("cart-drawer").classList.remove("open");
+    document.getElementById("cart-drawer").onclick = e => {
+      if (e.target.id === "cart-drawer") document.getElementById("cart-drawer").classList.remove("open");
+    };
+
+    ["brand-home", "nav-catalogo", "foot-catalogo", "conf-back-desktop", "conf-back-mobile"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = () => showCatalogView();
+    });
+    ["nav-mayoreo", "foot-mayoreo", "nav-negocio", "foot-negocio"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.onclick = () => {
+        document.getElementById("confirmation-view").classList.remove("active");
+        document.getElementById("catalog-view").classList.remove("hidden");
+      };
+    });
 
     document.getElementById("confirm-btn").onclick = async () => {
       const btn = document.getElementById("confirm-btn");
       const out = document.getElementById("confirm-result");
+      out.innerHTML = "";
+
       if (!state.cart.length) {
-        out.innerHTML = `<div class="summary-box" style="border:1px solid #DC2626;color:#991B1B;">Selecciona al menos un par.</div>`;
+        out.innerHTML = `<div class="alert-error"><span>Selecciona al menos un par.</span></div>`;
         return;
       }
 
@@ -854,7 +2565,7 @@
         errores.push("El Código Postal de 5 dígitos es obligatorio para envío por paquetería.");
       }
       if (errores.length) {
-        out.innerHTML = `<div class="summary-box" style="border:1px solid #DC2626;color:#991B1B;">${errores.map(e => `<div>• ${escapeHtml(e)}</div>`).join("")}</div>`;
+        out.innerHTML = `<div class="alert-error">${errores.map(e => `<div>• ${escapeHtml(e)}</div>`).join("")}</div>`;
         return;
       }
 
@@ -896,43 +2607,15 @@
 
         if (!res.ok || !data || !data.ok) {
           const msgErr = (data && data.error) ? data.error : "No se pudo registrar el apartado. Reintenta en unos segundos.";
-          out.innerHTML = `<div class="summary-box" style="border:1px solid #DC2626;color:#991B1B;"><strong>No se registró el apartado</strong><span>${escapeHtml(msgErr)}</span></div>`;
+          out.innerHTML = `<div class="alert-error"><strong>No se registró el apartado</strong><span>${escapeHtml(msgErr)}</span></div>`;
           await loadData();
           return;
         }
 
-        const cfg = state.config || {};
-        const waNumero = String(cfg.whatsapp || "525551975231").replace(/\D/g, "");
-        const waUrl = data.whatsapp_url || `https://wa.me/${waNumero}`;
-        const totalServidor = Number(data.total_final != null ? data.total_final : t.total);
-        const descServidor = Number(data.descuento_monto != null ? data.descuento_monto : t.descuento);
-        const entregaResp = normalizarEntrega(data.tipo_entrega || tipoEntrega);
-        const cpResp = String(data.codigo_postal || (entregaResp === "ENVIO_PAQUETERIA" ? cpRaw : "")).trim();
-        const metroResp = String(data.estacion_metro || (entregaResp === "PUNTO_METRO" ? estacionMetro : "")).trim();
-        const minVigencia = Number(data.minutos_apartado || (cfg.minutos_apartado || 60));
-        let textoEntrega = "Recolección en local (Chimalhuacán, 56340) — $0.00 MXN";
-        if (entregaResp === "PUNTO_METRO") {
-          textoEntrega = metroResp
-            ? `Punto Metro CDMX (${metroResp}) — $0.00 MXN fijo`
-            : "Punto Metro CDMX (estación a convenir) — $0.00 MXN fijo";
-        } else if (entregaResp === "ENVIO_PAQUETERIA") {
-          textoEntrega = `Envío por paquetería (CP ${cpResp || "por confirmar"}) — costo según cotización`;
-        }
-
-        out.innerHTML = `
-          <div class="summary-box">
-            <strong>Apartado registrado: ${escapeHtml(data.folio || state.idempotencyKey)}</strong>
-            <small class="mono">Pares: ${Number(data.total_pares || t.pares)} · Descuento: -${money(descServidor)} · Total: ${money(totalServidor)}</small>
-            <small>Entrega: ${escapeHtml(textoEntrega)}</small>
-            <small><strong>Vigencia:</strong> Apartado válido por ${minVigencia} minutos.</small>
-            ${data.deduplicado ? `<small style="color:var(--muted);">Pedido existente recuperado (sin duplicar).</small>` : ""}
-            ${data.requiere_negociacion ? `<small style="color:var(--cobalt);font-weight:600;">Se puede negociar el precio con el asesor dependiendo de la cantidad del pedido.</small>` : ""}
-            <a class="btn-primary" style="padding:10px;text-decoration:none;text-align:center;" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener">Confirmar por WhatsApp</a>
-          </div>
-        `;
+        showConfirmationView(data, nombreRaw, telLimpio, tipoEntrega, cpRaw, estacionMetro);
         await loadData();
       } catch (err) {
-        out.innerHTML = `<div class="summary-box" style="border:1px solid #DC2626;color:#991B1B;"><strong>Error de conexión</strong><span>${escapeHtml(err.message)}</span></div>`;
+        out.innerHTML = `<div class="alert-error"><strong>Error de conexión</strong><span>${escapeHtml(err.message)}</span></div>`;
       } finally {
         btn.disabled = false;
         btn.textContent = "Apartar y abrir WhatsApp";
