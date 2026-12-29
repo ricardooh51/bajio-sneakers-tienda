@@ -330,13 +330,16 @@
       </label>
       <label>Modalidad de entrega
         <select id="entrega-tipo" style="width:100%;margin-top:4px;">
-          <option value="RETIRO">Retiro en local (Chimalhuacán)</option>
-          <option value="METRO">Entrega en Metro CDMX (a convenir)</option>
-          <option value="ENVIO">Envío a domicilio (1–5 pares por validar / 6+ mayoreo)</option>
+          <option value="RECOLECCION">Recolección en local (Chimalhuacán, 56340) — $0 MXN</option>
+          <option value="PUNTO_METRO">Punto Metro CDMX (estación a convenir) — $0 MXN fijo</option>
+          <option value="ENVIO_PAQUETERIA">Envío por paquetería (CP 5 dígitos obligatorio)</option>
         </select>
       </label>
       <label id="metro-wrap" style="display:none;">Estación de Metro CDMX sugerida
         <input id="estacion-metro" type="text" placeholder="Ej. Pantitlán, Chabacano..." style="width:100%;margin-top:4px;" />
+      </label>
+      <label id="cp-wrap" style="display:none;">Código Postal (5 dígitos, obligatorio para envío)
+        <input id="cliente-cp" type="text" inputmode="numeric" maxlength="5" placeholder="Ej. 06700" style="width:100%;margin-top:4px;" />
       </label>
 
       <div class="summary-box" id="cart-summary"></div>
@@ -773,12 +776,12 @@
         };
       });
 
-      const entrega = document.getElementById("entrega-tipo").value;
-      const notaEntrega = entrega === "ENVIO" && t.pares > 0 && t.pares < t.minMayoreo
-        ? "Envío de 1–5 pares: por validar con asesor en WhatsApp."
-        : entrega === "METRO"
-          ? "Metro CDMX: estación y horario a convenir con vendedor."
-          : "Retiro en local: 1 Cda. de Benito Juárez Mz 1 Lt 3, Chimalhuacán.";
+      const entrega = normalizarEntrega(document.getElementById("entrega-tipo").value);
+      const notaEntrega = entrega === "ENVIO_PAQUETERIA"
+        ? "Envío por paquetería: CP de 5 dígitos obligatorio; costo según tarifa/cotización."
+        : entrega === "PUNTO_METRO"
+          ? "Punto Metro CDMX: estación y horario a convenir — costo $0 MXN fijo."
+          : "Recolección en local (San Lorenzo Chimalhuacán, 56340): costo $0 MXN.";
 
       const avisoVolumen = t.requiereNegociacion
         ? "Pedido mayor a 20 pares: puedes negociar el precio con el asesor dependiendo de la cantidad del pedido."
@@ -794,8 +797,31 @@
       `;
     }
 
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    function normalizarEntrega(raw) {
+      const k = String(raw || "").trim().toUpperCase();
+      if (k === "RETIRO" || k === "RECOLECCION") return "RECOLECCION";
+      if (k === "METRO" || k === "PUNTO_METRO") return "PUNTO_METRO";
+      if (k === "ENVIO" || k === "ENVIO_PAQUETERIA") return "ENVIO_PAQUETERIA";
+      return "RECOLECCION";
+    }
+
+    function limpiarTelefono(raw) {
+      let s = String(raw || "").trim().replace(/[\s\-().]/g, "");
+      if (s.startsWith("+52")) s = s.slice(3);
+      else if (s.length === 12 && s.startsWith("52")) s = s.slice(2);
+      return s;
+    }
+
     document.getElementById("entrega-tipo").onchange = e => {
-      document.getElementById("metro-wrap").style.display = e.target.value === "METRO" ? "block" : "none";
+      const tipo = normalizarEntrega(e.target.value);
+      document.getElementById("metro-wrap").style.display = tipo === "PUNTO_METRO" ? "block" : "none";
+      document.getElementById("cp-wrap").style.display = tipo === "ENVIO_PAQUETERIA" ? "block" : "none";
       renderCart();
     };
     document.getElementById("search-input").oninput = e => { state.busqueda = e.target.value; renderCatalog(); };
@@ -807,7 +833,28 @@
       const btn = document.getElementById("confirm-btn");
       const out = document.getElementById("confirm-result");
       if (!state.cart.length) {
-        out.innerHTML = "<p>Selecciona al menos un par.</p>";
+        out.innerHTML = `<div class="summary-box" style="border:1px solid #DC2626;color:#991B1B;">Selecciona al menos un par.</div>`;
+        return;
+      }
+
+      const nombreRaw = document.getElementById("cliente-nombre").value.trim();
+      const telLimpio = limpiarTelefono(document.getElementById("cliente-tel").value);
+      const tipoEntrega = normalizarEntrega(document.getElementById("entrega-tipo").value);
+      const estacionMetro = document.getElementById("estacion-metro").value.trim();
+      const cpRaw = document.getElementById("cliente-cp").value.trim();
+
+      const errores = [];
+      if (!nombreRaw || nombreRaw.split(/\s+/).filter(Boolean).length < 2) {
+        errores.push("Ingresa tu nombre completo (mínimo 2 palabras).");
+      }
+      if (!/^\d{10}$/.test(telLimpio)) {
+        errores.push("Ingresa un teléfono WhatsApp válido de exactamente 10 dígitos.");
+      }
+      if (tipoEntrega === "ENVIO_PAQUETERIA" && !/^\d{5}$/.test(cpRaw)) {
+        errores.push("El Código Postal de 5 dígitos es obligatorio para envío por paquetería.");
+      }
+      if (errores.length) {
+        out.innerHTML = `<div class="summary-box" style="border:1px solid #DC2626;color:#991B1B;">${errores.map(e => `<div>• ${escapeHtml(e)}</div>`).join("")}</div>`;
         return;
       }
 
@@ -822,57 +869,55 @@
       const payload = {
         accion: "apartar",
         idempotency_key: ensureIdempotencyKey(),
-        cliente_nombre: document.getElementById("cliente-nombre").value.trim(),
-        cliente_tel: document.getElementById("cliente-tel").value.trim(),
-        entrega_tipo: document.getElementById("entrega-tipo").value,
-        estacion_metro: document.getElementById("estacion-metro").value.trim(),
+        cliente_nombre: nombreRaw,
+        cliente_tel: telLimpio,
+        tipo_entrega: tipoEntrega,
+        entrega_tipo: tipoEntrega,
+        codigo_postal: tipoEntrega === "ENVIO_PAQUETERIA" ? cpRaw : "",
+        estacion_metro: tipoEntrega === "PUNTO_METRO" ? estacionMetro : "",
         items: state.cart.map(i => ({ sku: i.sku, cantidad: i.cantidad }))
       };
 
       btn.disabled = true;
       btn.textContent = "Registrando apartado...";
       try {
-        await fetch(API_URL, {
+        const res = await fetch(API_URL, {
           method: "POST",
-          mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(rawText);
+        } catch (parseErr) {
+          throw new Error("Respuesta inválida del servidor. Intenta de nuevo.");
+        }
+
+        if (!res.ok || !data || !data.ok) {
+          const msgErr = (data && data.error) ? data.error : "No se pudo registrar el apartado. Reintenta en unos segundos.";
+          out.innerHTML = `<div class="summary-box" style="border:1px solid #DC2626;color:#991B1B;"><strong>No se registró el apartado</strong><span>${escapeHtml(msgErr)}</span></div>`;
+          await loadData();
+          return;
+        }
 
         const cfg = state.config || {};
-        const waPhone = cfg.whatsapp || "525551975231";
-        const lineas = state.cart.map(d => `• ${d.modelo} | Talla ${d.talla_mx} | x${d.cantidad} — $${(d.cantidad * d.precio).toFixed(2)}`).join("\n");
-        const descLine = t.aplica
-          ? `Descuento Mayoreo (${Math.round(t.pct * 100)}%): -$${t.descuento.toFixed(2)}`
-          : `Descuento Mayoreo (${Math.round(t.pct * 100)}%): $0.00 (aplica en mayoreo ${t.minMayoreo} o más pares)`;
-        const msg = [
-          `Hola ${cfg.nombre_tienda || "Bajío Sneakers"}, quiero confirmar mi apartado (ref ${state.idempotencyKey}):`,
-          "",
-          lineas,
-          "",
-          `Total de pares: ${t.pares}`,
-          `Subtotal: $${t.subtotal.toFixed(2)}`,
-          descLine,
-          `Total estimado: $${t.total.toFixed(2)} ${cfg.moneda || "MXN"}`,
-          t.requiereNegociacion
-            ? "Nota: Pedido mayor a 20 pares — solicitar negociación de precio con el asesor según cantidad."
-            : "",
-          `Entrega: ${payload.entrega_tipo}${payload.estacion_metro ? " (" + payload.estacion_metro + ")" : ""}`,
-          payload.cliente_nombre ? `Nombre: ${payload.cliente_nombre}` : "",
-          payload.cliente_tel ? `Tel: ${payload.cliente_tel}` : ""
-        ].filter(Boolean).join("\n");
-        const waUrl = `https://wa.me/${waPhone}?text=${encodeURIComponent(msg)}`;
+        const waUrl = data.whatsapp_url || `https://wa.me/${cfg.whatsapp || "525551975231"}`;
+        const totalServidor = Number(data.total_final != null ? data.total_final : t.total);
+        const descServidor = Number(data.descuento_monto != null ? data.descuento_monto : t.descuento);
 
         out.innerHTML = `
           <div class="summary-box">
-            <strong>Solicitud enviada con clave ${state.idempotencyKey}</strong>
-            ${t.requiereNegociacion ? `<small style="color:var(--cobalt);font-weight:600;">Se puede negociar el precio con el asesor dependiendo de la cantidad del pedido.</small>` : ""}
-            <a class="btn-primary" style="padding:10px;text-decoration:none;text-align:center;" href="${waUrl}" target="_blank" rel="noopener">Confirmar por WhatsApp</a>
+            <strong>Apartado registrado: ${escapeHtml(data.folio || state.idempotencyKey)}</strong>
+            <small class="mono">Pares: ${Number(data.total_pares || t.pares)} · Descuento: -${money(descServidor)} · Total: ${money(totalServidor)}</small>
+            ${data.deduplicado ? `<small style="color:var(--muted);">Pedido existente recuperado (sin duplicar).</small>` : ""}
+            ${data.requiere_negociacion ? `<small style="color:var(--cobalt);font-weight:600;">Se puede negociar el precio con el asesor dependiendo de la cantidad del pedido.</small>` : ""}
+            <a class="btn-primary" style="padding:10px;text-decoration:none;text-align:center;" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener">Confirmar por WhatsApp</a>
           </div>
         `;
         await loadData();
       } catch (err) {
-        out.innerHTML = `<p>Error al enviar: ${err.message}</p>`;
+        out.innerHTML = `<div class="summary-box" style="border:1px solid #DC2626;color:#991B1B;"><strong>Error de conexión</strong><span>${escapeHtml(err.message)}</span></div>`;
       } finally {
         btn.disabled = false;
         btn.textContent = "Apartar y abrir WhatsApp";

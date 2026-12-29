@@ -1,0 +1,13 @@
+# Respaldo intocable (PROHIBIDO subir a git)
+backup_v1/
+
+# Credenciales, tokens y configuración local de Google Apps Script (clasp)
+.clasp.json
+.clasprc.json
+*credentials*.json
+*token*.json
+*service-account*.json
+*.pem
+*.key
+.env
+.env.*
