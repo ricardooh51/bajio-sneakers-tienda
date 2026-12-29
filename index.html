@@ -226,20 +226,16 @@
       .page-container { padding: 28px 24px 64px; }
     }
 
-    /* Hero + wholesale simulator */
+    /* Hero */
     .catalog-hero {
-      display: grid;
-      gap: 16px;
+      display: block;
       margin-bottom: 20px;
       padding-bottom: 20px;
       border-bottom: 1px solid var(--border);
     }
     @media (min-width: 960px) {
       .catalog-hero {
-        grid-template-columns: minmax(0, 1fr) 390px;
-        align-items: end;
-        gap: 32px;
-        margin-bottom: 28px;
+        margin-bottom: 24px;
         padding-bottom: 24px;
       }
     }
@@ -284,64 +280,7 @@
       color: var(--muted);
       font-size: 14px;
       line-height: 21px;
-      max-width: 600px;
-    }
-
-    .simulador {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: var(--r-md);
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .sim-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .sim-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--navy);
-    }
-    .sim-status {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--cobalt);
-    }
-    .sim-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: var(--surface-low);
-      border: 1px solid var(--border);
-      border-radius: var(--r-pill);
-      padding: 3px;
-    }
-    .sim-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      border-radius: var(--r-pill);
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background var(--t-fast), color var(--t-fast);
-      white-space: nowrap;
-    }
-    .sim-btn.active {
-      background: var(--navy);
-      color: #FFFFFF;
-    }
-    .sim-note {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 17px;
+      max-width: 680px;
     }
 
     /* Status banner */
@@ -1395,7 +1334,6 @@
 
       <nav class="header-nav" aria-label="Navegación principal">
         <a href="#catalogo" class="active" id="nav-catalogo">Catálogo</a>
-        <a href="#mayoreo" id="nav-mayoreo">Mayoreo -5%</a>
         <a href="#business-info" id="nav-negocio">Negocio y QR</a>
       </nav>
 
@@ -1426,28 +1364,14 @@
         </div>
         <h1 class="hero-title">Catálogo de tenis</h1>
         <p class="hero-subtitle" id="hero-subtitle">
-          Combina modelos y tallas. Obtén <strong>5% de descuento</strong> a partir de 6 pares; pedidos mayores a 20 pares con negociación directa con asesor.
+          Obtén <strong>5% de descuento</strong> a partir de 6 pares; pedidos mayores a 20 pares con negociación directa con asesor.
         </p>
-      </div>
-
-      <div class="simulador" id="mayoreo">
-        <div class="sim-header">
-          <span class="sim-title">Simula tu precio de mayoreo</span>
-          <span class="sim-status mono" id="sim-preview">Menudeo (0 pares)</span>
-        </div>
-        <div class="sim-toggle" role="group" aria-label="Simulador de mayoreo">
-          <button type="button" class="sim-btn active" id="sim-menudeo-btn">1–5 pares · Menudeo</button>
-          <button type="button" class="sim-btn" id="sim-mayoreo-btn">6+ pares · Mayoreo -5%</button>
-        </div>
-        <div class="sim-note" id="sim-text">
-          <strong>¡Precio de mayoreo!</strong> Obtén un 5% de descuento en compras a partir de 6 pares.
-        </div>
       </div>
     </section>
 
     <div class="status-banner" id="status-banner">
       <span class="status-dot"></span>
-      <span id="status-banner-text">Conectando con inventario en vivo...</span>
+      <span id="status-banner-text">Cargando modelos disponibles...</span>
     </div>
 
     <!-- Controles móviles -->
@@ -1704,7 +1628,7 @@
       </div>
       <div class="footer-links">
         <a href="#catalogo" id="foot-catalogo">Catálogo</a>
-        <a href="#mayoreo" id="foot-mayoreo">Mayoreo (-5% desde 6 pares)</a>
+        <a href="#catalogo" id="foot-mayoreo">Mayoreo (-5% desde 6 pares)</a>
         <a href="#business-info" id="foot-negocio">Entregas y QR</a>
       </div>
     </div>
@@ -1768,7 +1692,6 @@
       tallaFiltro: "Todas",
       busqueda: "",
       orden: "orden",
-      simularMayoreo: false,
       seleccionTalla: {},
       seleccionCantidad: {},
       fotoIndex: {},
@@ -1931,18 +1854,6 @@
       return state.idempotencyKey;
     }
 
-    function updateSimulatorButtons() {
-      const cfg = state.config || {};
-      const minMayoreo = Number(cfg.minimo_mayoreo || 6);
-      const pctMayoreo = Math.round(Number(cfg.descuento_mayoreo || 0.05) * 100);
-      const btnMen = document.getElementById("sim-menudeo-btn");
-      const btnMay = document.getElementById("sim-mayoreo-btn");
-      btnMen.textContent = `1–${minMayoreo - 1} pares · Menudeo`;
-      btnMay.textContent = `${minMayoreo}+ pares · Mayoreo -${pctMayoreo}%`;
-      btnMen.classList.toggle("active", !state.simularMayoreo);
-      btnMay.classList.toggle("active", state.simularMayoreo);
-    }
-
     function showCatalogView() {
       document.getElementById("confirmation-view").classList.remove("active");
       document.getElementById("catalog-view").classList.remove("hidden");
@@ -2078,10 +1989,8 @@
 
         document.getElementById("store-name").textContent = cat.config.nombre_tienda || "Bajío Sneakers";
         document.getElementById("topbar").textContent = `Mayoreo -${pctMayoreo}% desde ${minMayoreo} pares · Pedidos +${UMBRAL_NEGOCIACION_PARES} pares con asesor`;
-        document.getElementById("sim-text").innerHTML =
-          `<strong>¡Precio de mayoreo!</strong> Obtén un ${pctMayoreo}% de descuento en compras a partir de ${minMayoreo} pares.`;
         document.getElementById("hero-subtitle").innerHTML =
-          `Combina modelos y tallas. Obtén <strong>${pctMayoreo}% de descuento</strong> a partir de ${minMayoreo} pares; pedidos mayores a ${UMBRAL_NEGOCIACION_PARES} pares con negociación directa con asesor.`;
+          `Obtén <strong>${pctMayoreo}% de descuento</strong> a partir de ${minMayoreo} pares; pedidos mayores a ${UMBRAL_NEGOCIACION_PARES} pares con negociación directa con asesor.`;
         document.getElementById("sidebar-wholesale-text").innerHTML =
           `Atención directa para pedidos de ${minMayoreo}+ pares con <strong>${pctMayoreo}% de descuento</strong>. En +${UMBRAL_NEGOCIACION_PARES} pares negocia precio con asesor.`;
         document.getElementById("header-wa-link").href = `https://wa.me/${waNumero}`;
@@ -2099,13 +2008,13 @@
           whatsapp_url: `https://wa.me/${waNumero}`
         });
 
-        updateSimulatorButtons();
         renderFilters();
         renderCatalog();
         banner.classList.remove("error");
         banner.classList.add("live");
-        bannerText.textContent = `Inventario en vivo · ${state.modelos.length} modelos disponibles`;
-        document.getElementById("hero-model-count").textContent = `${state.modelos.length} ${state.modelos.length === 1 ? "modelo disponible" : "modelos disponibles"}`;
+        const countLabel = `${state.modelos.length} ${state.modelos.length === 1 ? "modelo disponible" : "modelos disponibles"}`;
+        bannerText.textContent = countLabel;
+        document.getElementById("hero-model-count").textContent = countLabel;
       } catch (err) {
         banner.classList.remove("live");
         banner.classList.add("error");
@@ -2250,9 +2159,6 @@
         const esNuevo = badgeNorm === "nuevo" && !["oferta", "nac", "imp"].includes(badgeNorm);
         const origenLabel = getOrigenLabel(m);
 
-        const precioMayoreoPreview = Number((precioActual * (1 - pctMayoreo)).toFixed(2));
-        const precioMostrado = state.simularMayoreo ? precioMayoreoPreview : precioActual;
-
         // Selector de cantidad SIN tope de 10 (todos los pares disponibles de la talla)
         const qtyOptions = Array.from({ length: maxDisp }, (_, i) => i + 1)
           .map(n => `<option value="${n}" ${n === chosenQty ? "selected" : ""}>${n} ${n === 1 ? "par" : "pares"}</option>`)
@@ -2286,12 +2192,10 @@
             </div>
             <h3 class="title">${escapeHtml(m.modelo)}</h3>
             <div class="price-row">
-              <span class="price mono">${money(precioMostrado)}</span>
-              ${state.simularMayoreo
-                ? `<span class="old-price mono">${money(precioActual)}</span><span class="mayoreo-hint mono">-${pctLabel}%</span>`
-                : esOferta
-                  ? `<span class="old-price mono">${money(precioAnterior)}</span>`
-                  : `<span class="price-unit">por par</span>`}
+              <span class="price mono">${money(precioActual)}</span>
+              ${esOferta
+                ? `<span class="old-price mono">${money(precioAnterior)}</span>`
+                : `<span class="price-unit">por par</span>`}
             </div>
             <div class="tallas">
               ${m.tallas.map(t => `
@@ -2408,11 +2312,6 @@
     function renderCart() {
       const t = computeTotals();
       document.getElementById("cart-count").textContent = t.pares;
-      document.getElementById("sim-preview").textContent = t.aplica
-        ? `Mayoreo activo (-${Math.round(t.pct * 100)}%)`
-        : state.simularMayoreo
-          ? `Vista previa -${Math.round(t.pct * 100)}% (${t.minMayoreo}+ pares)`
-          : `Menudeo (${t.pares} ${t.pares === 1 ? "par" : "pares"})`;
 
       const itemsWrap = document.getElementById("cart-items");
       itemsWrap.innerHTML = state.cart.map((item, i) => {
@@ -2469,19 +2368,6 @@
     }
 
     // Event bindings
-    document.getElementById("sim-menudeo-btn").onclick = () => {
-      state.simularMayoreo = false;
-      updateSimulatorButtons();
-      renderCatalog();
-      renderCart();
-    };
-    document.getElementById("sim-mayoreo-btn").onclick = () => {
-      state.simularMayoreo = true;
-      updateSimulatorButtons();
-      renderCatalog();
-      renderCart();
-    };
-
     document.getElementById("entrega-tipo").onchange = e => {
       const tipo = normalizarEntrega(e.target.value);
       document.getElementById("metro-wrap").style.display = tipo === "PUNTO_METRO" ? "flex" : "none";
@@ -2530,7 +2416,7 @@
       const el = document.getElementById(id);
       if (el) el.onclick = () => showCatalogView();
     });
-    ["nav-mayoreo", "foot-mayoreo", "nav-negocio", "foot-negocio"].forEach(id => {
+    ["foot-mayoreo", "nav-negocio", "foot-negocio"].forEach(id => {
       const el = document.getElementById(id);
       if (el) el.onclick = () => {
         document.getElementById("confirmation-view").classList.remove("active");
