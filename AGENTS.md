@@ -55,3 +55,16 @@ Fuente única de verdad de negocio, seguridad y operación para el repositorio `
 ## 8. Conciliación real (cero descuentos fantasma)
 - **PROHIBIDO** forzar `stock_reservado = 0` de forma global en `Inventario`.
 - Al cerrar pruebas E2E, borrar **SOLO** filas marcadas como `PRUEBA_V1` y ejecutar `reconciliarStockReservado()` sumando únicamente pedidos `PENDIENTE` activos.
+
+## 9. Política de permisos y autonomía
+
+### Permisos automáticos (NO pedir confirmación; ejecutar directo)
+- Lectura e inspección de archivos del workspace (`index.html`, `Código.js`, `AGENTS.md`, `.gitignore`, `.claspignore`, `appsscript.json`).
+- Comandos de solo lectura y diagnóstico: `git status`, `git diff`, `git log`, `dir`, `ls`, `clasp status`, `clasp deployments`.
+- Verificaciones de sintaxis y pruebas locales que no modifiquen producción ni borren archivos.
+
+### Permisos con confirmación manual obligatoria (DETENERSE y preguntar antes)
+- Publicar en producción: `git push`, `clasp push`, `clasp deploy` o cambios de versión en Apps Script.
+- Eliminar o sobrescribir archivos del repo o filas en Google Sheets (`Inventario` / `Pedidos`), excepto registros marcados explícitamente como `PRUEBA_V1` dentro de una corrida E2E ya autorizada.
+- Instalar paquetes (`npm install`, `winget`), modificar `.clasp.json`, credenciales o tokens.
+- Cualquier acción que toque `backup_v1/`.

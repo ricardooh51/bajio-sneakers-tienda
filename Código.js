@@ -216,6 +216,8 @@ function leerConfig_() {
     if (k === 'minutos_apartado' || k === 'minimo_mayoreo' || k === 'descuento_mayoreo' || k === 'gracia_minutos') {
       const n = Number(v);
       if (!isNaN(n)) cfg[k] = n;
+    } else if (k === 'whatsapp') {
+      cfg[k] = String(v).replace(/\D/g, '');
     } else {
       cfg[k] = String(v).trim();
     }
@@ -719,7 +721,7 @@ function crearApartado(payload) {
       ? `Descuento Mayoreo (${pctLabel}%): -$${descuentoMonto.toFixed(2)}`
       : `Descuento Mayoreo (${pctLabel}%): $0.00 (aplica en mayoreo ${minMayoreo} o más pares)`;
 
-    const mensaje = [
+    const mensajeLineas = [
       `Hola ${cfg.nombre_tienda}, quiero confirmar mi apartado ${folio}:`,
       '',
       lineas,
@@ -728,17 +730,19 @@ function crearApartado(payload) {
       `Subtotal: $${subtotalBase.toFixed(2)}`,
       lineaDescuento,
       `Total estimado: $${totalFinal.toFixed(2)} ${cfg.moneda}`,
-      requiereNegociacion ? 'Nota: Pedido mayor a 20 pares — solicitar negociación de precio con asesor.' : '',
+      ...(requiereNegociacion ? ['Nota: Pedido mayor a 20 pares — solicitar negociación de precio con asesor.'] : []),
       '',
       lineaEntrega,
-      lineaUbicacion,
+      ...(lineaUbicacion ? [lineaUbicacion] : []),
       '',
       `Apartado válido por ${minutosApartado} minutos.`,
       `Nombre: ${datosCliente.nombre_texto}`,
       `Tel: ${datosCliente.tel_limpio}`
-    ].filter(Boolean).join('\n');
+    ];
+    const mensaje = mensajeLineas.join('\n');
 
-    const whatsappUrl = `https://wa.me/${cfg.whatsapp}?text=${encodeURIComponent(mensaje)}`;
+    const waNumero = String(cfg.whatsapp || '').replace(/\D/g, '');
+    const whatsappUrl = `https://wa.me/${waNumero}?text=${encodeURIComponent(mensaje)}`;
 
     pedidosSheet.appendRow([
       folio,
@@ -960,10 +964,11 @@ function obtenerDatosNegocioYQr(origen) {
     ? `https://api.qrserver.com/v1/create-qr-code/?size=320x320&data=${encodeURIComponent(enlaceConOrigen)}`
     : '';
 
+  const waNumero = String(cfg.whatsapp || '').replace(/\D/g, '');
   return {
     ok: true,
     negocio: cfg.nombre_tienda,
-    whatsapp_url: `https://wa.me/${cfg.whatsapp}`,
+    whatsapp_url: `https://wa.me/${waNumero}`,
     direccion_retiro: cfg.direccion_retiro,
     mapa_link_url: cfg.mapa_link_url,
     mapa_embed_url: cfg.mapa_embed_url,

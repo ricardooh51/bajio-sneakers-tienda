@@ -902,14 +902,29 @@
         }
 
         const cfg = state.config || {};
-        const waUrl = data.whatsapp_url || `https://wa.me/${cfg.whatsapp || "525551975231"}`;
+        const waNumero = String(cfg.whatsapp || "525551975231").replace(/\D/g, "");
+        const waUrl = data.whatsapp_url || `https://wa.me/${waNumero}`;
         const totalServidor = Number(data.total_final != null ? data.total_final : t.total);
         const descServidor = Number(data.descuento_monto != null ? data.descuento_monto : t.descuento);
+        const entregaResp = normalizarEntrega(data.tipo_entrega || tipoEntrega);
+        const cpResp = String(data.codigo_postal || (entregaResp === "ENVIO_PAQUETERIA" ? cpRaw : "")).trim();
+        const metroResp = String(data.estacion_metro || (entregaResp === "PUNTO_METRO" ? estacionMetro : "")).trim();
+        const minVigencia = Number(data.minutos_apartado || (cfg.minutos_apartado || 60));
+        let textoEntrega = "Recolección en local (Chimalhuacán, 56340) — $0.00 MXN";
+        if (entregaResp === "PUNTO_METRO") {
+          textoEntrega = metroResp
+            ? `Punto Metro CDMX (${metroResp}) — $0.00 MXN fijo`
+            : "Punto Metro CDMX (estación a convenir) — $0.00 MXN fijo";
+        } else if (entregaResp === "ENVIO_PAQUETERIA") {
+          textoEntrega = `Envío por paquetería (CP ${cpResp || "por confirmar"}) — costo según cotización`;
+        }
 
         out.innerHTML = `
           <div class="summary-box">
             <strong>Apartado registrado: ${escapeHtml(data.folio || state.idempotencyKey)}</strong>
             <small class="mono">Pares: ${Number(data.total_pares || t.pares)} · Descuento: -${money(descServidor)} · Total: ${money(totalServidor)}</small>
+            <small>Entrega: ${escapeHtml(textoEntrega)}</small>
+            <small><strong>Vigencia:</strong> Apartado válido por ${minVigencia} minutos.</small>
             ${data.deduplicado ? `<small style="color:var(--muted);">Pedido existente recuperado (sin duplicar).</small>` : ""}
             ${data.requiere_negociacion ? `<small style="color:var(--cobalt);font-weight:600;">Se puede negociar el precio con el asesor dependiendo de la cantidad del pedido.</small>` : ""}
             <a class="btn-primary" style="padding:10px;text-decoration:none;text-align:center;" href="${escapeHtml(waUrl)}" target="_blank" rel="noopener">Confirmar por WhatsApp</a>
