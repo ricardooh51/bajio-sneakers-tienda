@@ -2515,7 +2515,7 @@
 <div id="visor-imagen" class="visor-overlay" aria-hidden="true">
   <button id="visor-cerrar" class="visor-btn visor-cerrar" type="button" aria-label="Cerrar imagen">✕</button>
   <button id="visor-prev" class="visor-btn visor-nav visor-prev" type="button" aria-label="Foto anterior">‹</button>
-  <img id="visor-img" class="visor-img" src="" alt="Vista completa del producto">
+  <img id="visor-img" class="visor-img" alt="Vista completa del producto">
   <button id="visor-next" class="visor-btn visor-nav visor-next" type="button" aria-label="Foto siguiente">›</button>
   <div id="visor-contador" class="visor-contador">1 / 1</div>
 </div>
@@ -2600,12 +2600,13 @@
     const btnPrev = document.getElementById("visor-prev");
     const btnNext = document.getElementById("visor-next");
     const contador = document.getElementById("visor-contador");
+    if (!visor || !visorImg) return;
 
     let galeria = [];
     let indiceActual = 0;
 
     function resolverSrc(el) {
-      return el.currentSrc || el.dataset.src || el.src || "";
+      return el.currentSrc || el.dataset.src || el.dataset.full || el.getAttribute("src") || "";
     }
 
     function mostrarFoto() {
@@ -2615,16 +2616,22 @@
       visorImg.alt = item.alt || "Vista completa del producto";
 
       const hayVarias = galeria.length > 1;
-      btnPrev.classList.toggle("visor-oculto", !hayVarias);
-      btnNext.classList.toggle("visor-oculto", !hayVarias);
-      contador.classList.toggle("visor-oculto", !hayVarias);
-      contador.textContent = `${indiceActual + 1} / ${galeria.length}`;
+      if (btnPrev) btnPrev.classList.toggle("visor-oculto", !hayVarias);
+      if (btnNext) btnNext.classList.toggle("visor-oculto", !hayVarias);
+      if (contador) {
+        contador.classList.toggle("visor-oculto", !hayVarias);
+        contador.textContent = `${indiceActual + 1} / ${galeria.length}`;
+      }
     }
 
     function abrirVisor(imgClic) {
-      const contenedor = imgClic.closest(".carrusel, .carousel, .tarjeta-producto, .producto-card, [data-producto]");
+      const contenedor = imgClic.closest(
+        ".gallery, .carrusel, .carousel, .tarjeta-producto, .producto-card, .product-card, [data-producto], article"
+      );
       const imgs = contenedor
-        ? Array.from(contenedor.querySelectorAll("img")).filter((el) => !el.closest("#visor-imagen"))
+        ? Array.from(contenedor.querySelectorAll("img")).filter(
+            (el) => !el.closest("#visor-imagen, .biz-qr-row")
+          )
         : [imgClic];
 
       const vistos = new Set();
@@ -2637,9 +2644,12 @@
         }
       });
 
+      if (!galeria.length) return;
+
       const srcClic = resolverSrc(imgClic);
       indiceActual = Math.max(0, galeria.findIndex((item) => item.src === srcClic));
 
+      visor.style.zIndex = "2147483647";
       visor.classList.add("activo");
       visor.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
@@ -2655,31 +2665,26 @@
     function cerrarVisor() {
       visor.classList.remove("activo");
       visor.setAttribute("aria-hidden", "true");
-      visorImg.src = "";
+      visorImg.removeAttribute("src");
       document.body.style.overflow = "";
     }
 
     document.addEventListener("click", (e) => {
-      const img = e.target.closest("img[data-zoom], .carrusel img, .carousel img, .tarjeta-producto img, .producto-card img");
-      if (img && !img.closest("#visor-imagen")) {
-        e.preventDefault();
-        e.stopPropagation();
-        abrirVisor(img);
-      }
-    });
+      if (e.target.closest("#visor-imagen, .biz-qr-row")) return;
+      const img = e.target.closest("img");
+      if (!img) return;
+      if (img.closest("header, nav, .biz-qr-row") && !img.dataset.zoom) return;
+      if (img.naturalWidth === 0 && !img.dataset.src && !img.dataset.full) return;
 
-    btnPrev.addEventListener("click", (e) => {
+      e.preventDefault();
       e.stopPropagation();
-      cambiarFoto(-1);
-    });
-    btnNext.addEventListener("click", (e) => {
-      e.stopPropagation();
-      cambiarFoto(1);
-    });
-    btnCerrar.addEventListener("click", cerrarVisor);
-    visor.addEventListener("click", (e) => {
-      if (e.target === visor) cerrarVisor();
-    });
+      abrirVisor(img);
+    }, true);
+
+    btnPrev?.addEventListener("click", (e) => { e.stopPropagation(); cambiarFoto(-1); });
+    btnNext?.addEventListener("click", (e) => { e.stopPropagation(); cambiarFoto(1); });
+    btnCerrar?.addEventListener("click", (e) => { e.stopPropagation(); cerrarVisor(); });
+    visor.addEventListener("click", (e) => { if (e.target === visor) cerrarVisor(); });
 
     document.addEventListener("keydown", (e) => {
       if (!visor.classList.contains("activo")) return;
@@ -2694,9 +2699,7 @@
     }, { passive: true });
     visor.addEventListener("touchend", (e) => {
       const diff = e.changedTouches[0].screenX - touchStartX;
-      if (Math.abs(diff) > 50) {
-        cambiarFoto(diff > 0 ? -1 : 1);
-      }
+      if (Math.abs(diff) > 50) cambiarFoto(diff > 0 ? -1 : 1);
     }, { passive: true });
   })();
 </script>
