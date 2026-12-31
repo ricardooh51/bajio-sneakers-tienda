@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="es-MX">
 <head>
-  <meta charset="utf-8" />
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bazar Express - Cat&aacute;logo y Apartados</title>
+  <title>Bazar Express - Catálogo y Apartados</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&family=Open+Sans:wght@400;600;700&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -734,6 +734,7 @@
     }
 
     .add-row {
+      position: relative;
       display: grid;
       grid-template-columns: 1fr;
       gap: 6px;
@@ -788,6 +789,59 @@
       transition: background var(--t-fast), border-color var(--t-fast);
     }
     .btn-secondary:hover { background: var(--surface-low); border-color: var(--navy); }
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #16a34a;
+      color: #FFFFFF;
+      border: 1px solid #16a34a;
+      font-family: "Open Sans", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 20px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn-wa:hover {
+      background: #15803d;
+      border-color: #15803d;
+    }
+    .btn-wa:active { transform: scale(0.98); }
+    .btn-wa-inline {
+      align-self: flex-start;
+      margin-top: 10px;
+      padding: 10px 16px;
+      font-size: 13px;
+    }
+    .conf-wa-callout {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      border: 1px solid #F59E0B;
+      border-left: 4px solid #16a34a;
+      background: #F0FDF4;
+    }
+    .conf-wa-callout-title {
+      font-family: "Lexend", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 20px;
+      color: #166534;
+      margin-bottom: 4px;
+    }
+    .conf-wa-callout-text {
+      margin: 0;
+      font-size: 13px;
+      line-height: 20px;
+      color: #14532d;
+    }
+
     .btn-cobalt {
       background: var(--cobalt);
       color: #FFFFFF;
@@ -1008,6 +1062,51 @@
       display: grid;
       gap: 4px;
     }
+    .stock-warning {
+      margin-top: 6px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: var(--r-sm);
+      padding: 6px 8px;
+      font-size: 12px;
+      line-height: 17px;
+      font-weight: 600;
+    }
+    /* Aviso temporal de stock: overlay absoluto, nunca ocupa espacio de flujo */
+    @keyframes stockLabelIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stock-inline-label {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 6px);
+      z-index: 30;
+      pointer-events: none;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: var(--r-sm);
+      padding: 5px 8px;
+      font-size: 11px;
+      line-height: 15px;
+      font-weight: 600;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(11, 22, 46, 0.12);
+      animation: stockLabelIn 0.18s ease-out;
+    }
+    .add-btn.is-out-of-stock {
+      background: var(--surface-mid);
+      color: var(--muted);
+      border-color: var(--border);
+      opacity: 1;
+      cursor: not-allowed;
+    }
+    #confirm-result:empty { display: none; }
+    #confirm-result .stock-warning { margin-top: 0; }
+
 
     /* Confirmation View (Desktop + Mobile inspired by design mockups) */
     .confirmation-view {
@@ -1497,7 +1596,7 @@
           </div>
         </div>
         <div class="map-box">
-          <iframe id="biz-map-embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Ubicaci&oacute;n Bazar Express"></iframe>
+          <iframe id="biz-map-embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Ubicación Bazar Express"></iframe>
         </div>
       </div>
     </section>
@@ -1515,13 +1614,13 @@
             <span class="conf-folio mono" id="conf-folio">Apartado #BJS-2026-0000</span>
             <span class="pill-info mono" id="conf-ttl-pill">Válido por 60 min</span>
           </div>
-          <h1 class="conf-title" id="conf-title">¡Recibimos tu apartado!</h1>
-          <p class="conf-sub">Tu selección de pares quedó registrada. Confirma por WhatsApp para concretar forma de entrega y pago.</p>
+                    <h1 class="conf-title" id="conf-title">Apartado registrado — Falta confirmar por WhatsApp</h1>
+          <p class="conf-sub">Tu selección de pares quedó registrada, pero <strong>todavía falta un paso</strong>: envía tu solicitud por WhatsApp para finalizar el registro y coordinar entrega y pago.</p>
         </div>
       </div>
       <div class="conf-hero-actions">
         <button type="button" class="btn-secondary" id="conf-back-desktop">← Volver al catálogo</button>
-        <a class="btn-primary" id="conf-wa-desktop" href="#" target="_blank" rel="noopener">Confirmar por WhatsApp</a>
+        <a class="btn-wa" id="conf-wa-desktop" href="#" target="_blank" rel="noopener">Enviar solicitud por WhatsApp</a>
       </div>
     </div>
 
@@ -1534,12 +1633,13 @@
           <div class="step-desc mono" id="conf-time-step">Hoy</div>
         </div>
       </div>
-      <div class="step-card active">
+            <div class="step-card active">
         <span class="step-icon">2</span>
         <div>
           <div class="step-title">2. Confirmación por WhatsApp</div>
-          <div class="step-desc">Confirmando entrega y pago</div>
+          <div class="step-desc">Pendiente: envía tu solicitud por WhatsApp</div>
         </div>
+      </div>
       </div>
       <div class="step-card">
         <span class="step-icon">3</span>
@@ -1594,6 +1694,11 @@
               <div class="conf-kv-value">Transferencia, depósito o efectivo vía WhatsApp con tu asesor.</div>
             </div>
           </div>
+          <div class="conf-wa-callout" role="status" aria-live="polite">
+            <div class="conf-wa-callout-title">Acción pendiente: envía tu solicitud por WhatsApp</div>
+            <p class="conf-wa-callout-text">Para finalizar tu registro y coordinar entrega y pago, envía tu solicitud al vendedor por WhatsApp antes de que venza tu apartado de 60 min.</p>
+            <a class="btn-wa btn-wa-inline" id="conf-wa-inline" href="#" target="_blank" rel="noopener">Enviar solicitud por WhatsApp</a>
+          </div>
           <div id="conf-notices" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
@@ -1631,7 +1736,7 @@
     </div>
 
     <div class="conf-mobile-actions">
-      <a class="btn-primary" id="conf-wa-mobile" style="padding:13px 16px;font-size:15px;" href="#" target="_blank" rel="noopener">Confirmar por WhatsApp</a>
+      <a class="btn-wa" id="conf-wa-mobile" href="#" target="_blank" rel="noopener">Enviar solicitud por WhatsApp</a>
       <button type="button" class="btn-secondary" id="conf-back-mobile" style="padding:12px 16px;">← Volver al catálogo</button>
     </div>
   </section>
@@ -1669,36 +1774,36 @@
         <span class="form-hint">Mínimo nombre y apellido.</span>
       </label>
 
-            <label class="form-label">Tel&eacute;fono / WhatsApp
+            <label class="form-label">Teléfono / WhatsApp
         <input id="cliente-tel" class="input-field mono" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="Ej. 5551975231" autocomplete="tel" />
-        <span class="form-hint">Ingresa 10 d&iacute;gitos num&eacute;ricos (solo n&uacute;meros).</span>
+        <span class="form-hint">Ingresa 10 dígitos numéricos (solo números).</span>
       </label>
 
       <label class="form-label">Modalidad de entrega
         <select id="entrega-tipo" class="select-field">
-          <option value="RECOLECCION">Recolecci&oacute;n en local (Chimalhuac&aacute;n, 56340) - $0 MXN</option>
-          <option value="PUNTO_METRO">Punto Metro CDMX (estaci&oacute;n a convenir) - $0 MXN fijo</option>
-          <option value="ENVIO_PAQUETERIA">Env&iacute;o por paqueter&iacute;a (CP 5 d&iacute;gitos obligatorio)</option>
+          <option value="RECOLECCION">Recolección en local (Chimalhuacán, 56340) - $0 MXN</option>
+          <option value="PUNTO_METRO">Punto Metro CDMX (estación a convenir) - $0 MXN fijo</option>
+          <option value="ENVIO_PAQUETERIA">Envío por paquetería (CP 5 dígitos obligatorio)</option>
         </select>
       </label>
 
-      <label class="form-label" id="metro-wrap" style="display:none;">Estaci&oacute;n de Metro CDMX sugerida
+      <label class="form-label" id="metro-wrap" style="display:none;">Estación de Metro CDMX sugerida
         <input id="estacion-metro" class="input-field" type="text" placeholder="Ej. Pantitlán, Chabacano..." />
       </label>
 
-      <label class="form-label" id="cp-wrap" style="display:none;">C&oacute;digo Postal (5 d&iacute;gitos)
+      <label class="form-label" id="cp-wrap" style="display:none;">Código Postal (5 dígitos)
         <input id="cliente-cp" class="input-field mono" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="Ej. 06700" autocomplete="postal-code" placeholder="Ej. 06700" />
-        <span class="form-hint">Obligatorio solo para env&iacute;o por paqueter&iacute;a: escribe un CP de 5 d&iacute;gitos.</span>
+        <span class="form-hint">Obligatorio solo para envío por paquetería: escribe un CP de 5 dígitos.</span>
       </label>
 
-      <label class="form-label" id="direccion-wrap" style="display:none;">Direcci&oacute;n de entrega (env&iacute;o a domicilio)
-        <input id="cliente-direccion" class="input-field" type="text" maxlength="180" placeholder="Calle, n&uacute;mero, colonia y referencias" autocomplete="street-address" />
-        <span class="form-hint">Obligatoria para env&iacute;o por paqueter&iacute;a. No se pide para recolecci&oacute;n local ni Punto Metro CDMX.</span>
+      <label class="form-label" id="direccion-wrap" style="display:none;">Dirección de entrega (envío a domicilio)
+        <input id="cliente-direccion" class="input-field" type="text" maxlength="180" placeholder="Calle, número, colonia y referencias" autocomplete="street-address" />
+        <span class="form-hint">Obligatoria para envío por paquetería. No se pide para recolección local ni Punto Metro CDMX.</span>
       </label>
 
       <div class="summary-box" id="cart-summary"></div>
-      <button type="button" class="btn-primary" id="confirm-btn" style="padding:12px 16px;font-size:14px;">Apartar y abrir WhatsApp</button>
       <div id="confirm-result"></div>
+      <button type="button" class="btn-primary" id="confirm-btn" style="padding:12px 16px;font-size:14px;">Apartar y abrir WhatsApp</button>
     </div>
   </aside>
 
@@ -1706,6 +1811,25 @@
     const API_URL = "https://script.google.com/macros/s/AKfycbyPhtLPv9n6ggNjLvJejssmP6U260ZbK2vSynFeGwNsCCJZfqrFp8pwGBnWHk9kc15BoQ/exec";
     const UMBRAL_NEGOCIACION_PARES = 20;
 
+    let avisoStockTimer = null;
+    function ocultarAvisoStock() {
+      if (avisoStockTimer) {
+        clearTimeout(avisoStockTimer);
+        avisoStockTimer = null;
+      }
+      document.querySelectorAll(".stock-inline-label").forEach(el => el.remove());
+    }
+    function mostrarAvisoStock(mensaje, btn) {
+      ocultarAvisoStock();
+      const addRow = btn && btn.closest ? btn.closest(".add-row") : null;
+      if (!addRow) return;
+      const label = document.createElement("span");
+      label.className = "stock-inline-label";
+      label.setAttribute("role", "alert");
+      label.textContent = mensaje;
+      addRow.appendChild(label);
+      avisoStockTimer = setTimeout(ocultarAvisoStock, 2500);
+    }
     const state = {
       config: null,
       modelos: [],
@@ -1901,9 +2025,9 @@
           ? `Punto Metro CDMX — Estación ${metroResp} ($0.00 MXN fijo)`
           : "Punto Metro CDMX — Estación a convenir ($0.00 MXN fijo)";
         costoEnvioTxt = "$0.00 MXN";
-            } else if (entregaResp === "ENVIO_PAQUETERIA") {
+      } else if (entregaResp === "ENVIO_PAQUETERIA") {
         const dirResp = String(data.direccion || direccionRaw || "").trim();
-        textoEntrega = `Env&iacute;o por paqueter&iacute;a - CP ${cpResp || "por confirmar"}${dirResp ? ` - ${dirResp}` : ""}`;
+        textoEntrega = `Envío por paquetería - CP ${cpResp || "por confirmar"}${dirResp ? ` - ${dirResp}` : ""}`;
         costoEnvioTxt = "Por cotizar";
       }
 
@@ -1932,6 +2056,8 @@
       helpWa.href = `https://wa.me/${waNumero}`;
       document.getElementById("conf-wa-desktop").href = waUrl;
       document.getElementById("conf-wa-mobile").href = waUrl;
+      const waInline = document.getElementById("conf-wa-inline");
+      if (waInline) waInline.href = waUrl;
 
       const notices = [];
       if (data.deduplicado) {
@@ -1981,6 +2107,7 @@
       document.getElementById("conf-envio-costo").textContent = costoEnvioTxt;
       document.getElementById("conf-total").textContent = money(totalSrv);
 
+      ocultarAvisoStock();
       document.getElementById("cart-drawer").classList.remove("open");
       document.getElementById("catalog-view").classList.add("hidden");
       document.getElementById("confirmation-view").classList.add("active");
@@ -2188,6 +2315,10 @@
           .map(n => `<option value="${n}" ${n === chosenQty ? "selected" : ""}>${n} ${n === 1 ? "par" : "pares"}</option>`)
           .join("");
 
+        const tallaParaStock = m.tallas.find(t => t.sku === chosenSku) || m.tallas[0];
+        const dispTalla = Number((tallaParaStock && tallaParaStock.disponible) || 0);
+        const yaEnCarrito = state.cart.filter(i => i.sku === (tallaParaStock && tallaParaStock.sku)).reduce((s, i) => s + i.cantidad, 0);
+        const sinStock = dispTalla <= 0 || yaEnCarrito >= dispTalla;
         const galleryPhotos = photos.map(url => state.photoFallback[url] || url);
         const galleryPhotosAttr = escapeHtml(JSON.stringify(galleryPhotos));
 
@@ -2232,10 +2363,10 @@
               `).join("")}
             </div>
             <div class="add-row">
-              <select class="qty-select mono" data-model="${escapeHtml(m.modelo)}" aria-label="Cantidad de pares">
+              <select class="qty-select mono" data-model="${escapeHtml(m.modelo)}" aria-label="Cantidad de pares" ${sinStock ? "disabled" : ""}>
                 ${qtyOptions}
               </select>
-              <button type="button" class="btn-primary add-btn" data-idx="${idx}">Agregar al carrito</button>
+              <button type="button" class="btn-primary add-btn ${sinStock ? "is-out-of-stock" : ""}" data-idx="${idx}" ${sinStock ? 'aria-disabled="true"' : ""}>${sinStock ? "Sin stock" : "Agregar al carrito"}</button>
             </div>
           </article>
         `;
@@ -2268,6 +2399,7 @@
 
       grid.querySelectorAll(".talla-btn").forEach(btn => {
         btn.onclick = () => {
+          ocultarAvisoStock();
           state.seleccionTalla[btn.dataset.model] = btn.dataset.sku;
           state.seleccionCantidad[btn.dataset.model] = 1;
           renderCatalog();
@@ -2285,7 +2417,15 @@
           const m = list[Number(btn.dataset.idx)];
           const sku = state.seleccionTalla[m.modelo];
           const tallaObj = m.tallas.find(t => t.sku === sku);
-          if (!tallaObj || tallaObj.disponible < 1) return;
+          if (!tallaObj || Number(tallaObj.disponible) < 1) {
+            mostrarAvisoStock("Sin stock disponible (pares apartados)", btn);
+            return;
+          }
+          const yaEnCarrito = state.cart.filter(i => i.sku === sku).reduce((s, i) => s + i.cantidad, 0);
+          if (yaEnCarrito >= Number(tallaObj.disponible)) {
+            mostrarAvisoStock("Sin stock disponible (pares apartados)", btn);
+            return;
+          }
 
           const cantidadSolicitada = Math.min(
             tallaObj.disponible,
@@ -2302,7 +2442,7 @@
           const existing = state.cart.find(i => i.sku === sku);
           const nuevoTotalTalla = (existing ? existing.cantidad : 0) + cantidadSolicitada;
           if (nuevoTotalTalla > tallaObj.disponible) {
-            window.alert(`Solo hay ${tallaObj.disponible} pares disponibles en talla ${tallaObj.talla_mx}.`);
+            mostrarAvisoStock(`Solo hay ${tallaObj.disponible} pares disponibles en talla ${tallaObj.talla_mx}.`, btn);
             return;
           }
 
@@ -2319,6 +2459,7 @@
             });
           }
           renderCart();
+          ocultarAvisoStock();
           document.getElementById("cart-drawer").classList.add("open");
         };
       });
@@ -2405,7 +2546,7 @@
     }
     document.getElementById("entrega-tipo").onchange = syncEntregaUI;
 
-    // Sanitizaci&oacute;n en vivo: tel&eacute;fono y CP solo n&uacute;meros
+    // Sanitización en vivo: teléfono y CP solo números
     const telInput = document.getElementById("cliente-tel");
     telInput.addEventListener("input", () => {
       const soloDigitos = telInput.value.replace(/\D/g, "").slice(0, 10);
@@ -2458,10 +2599,19 @@
     document.getElementById("reset-filters-desktop").onclick = resetAllFilters;
     document.getElementById("reset-filters-mobile").onclick = resetAllFilters;
 
-    document.getElementById("open-cart-btn").onclick = () => document.getElementById("cart-drawer").classList.add("open");
-    document.getElementById("close-cart-btn").onclick = () => document.getElementById("cart-drawer").classList.remove("open");
+    document.getElementById("open-cart-btn").onclick = () => {
+      ocultarAvisoStock();
+      document.getElementById("cart-drawer").classList.add("open");
+    };
+    document.getElementById("close-cart-btn").onclick = () => {
+      ocultarAvisoStock();
+      document.getElementById("cart-drawer").classList.remove("open");
+    };
     document.getElementById("cart-drawer").onclick = e => {
-      if (e.target.id === "cart-drawer") document.getElementById("cart-drawer").classList.remove("open");
+      if (e.target.id === "cart-drawer") {
+        ocultarAvisoStock();
+        document.getElementById("cart-drawer").classList.remove("open");
+      }
     };
 
     ["brand-home", "nav-catalogo", "foot-catalogo", "conf-back-desktop", "conf-back-mobile"].forEach(id => {
@@ -2482,7 +2632,7 @@
       out.innerHTML = "";
 
       if (!state.cart.length) {
-        out.innerHTML = `<div class="alert-error"><span>Selecciona al menos un par.</span></div>`;
+        out.innerHTML = `<div class="alert-error"><span>Tu carrito está vacío. Selecciona al menos un par para apartar.</span></div>`;
         return;
       }
 
@@ -2495,21 +2645,21 @@
 
       const errores = [];
       if (!nombreRaw || nombreRaw.split(/\s+/).filter(Boolean).length < 2) {
-        errores.push("Ingresa tu nombre completo (m&iacute;nimo 2 palabras).");
+        errores.push("Ingresa tu nombre completo (mínimo 2 palabras).");
       }
       if (!/^\d{10}$/.test(telLimpio)) {
-        errores.push("Ingresa un n&uacute;mero de tel&eacute;fono v&aacute;lido de 10 d&iacute;gitos.");
+        errores.push("Ingresa un número de teléfono válido de 10 dígitos.");
       }
       if (tipoEntrega === "ENVIO_PAQUETERIA") {
         if (!direccionRaw || direccionRaw.length < 10) {
-          errores.push("Ingresa una direcci&oacute;n de entrega real (calle, n&uacute;mero y colonia) para el env&iacute;o a domicilio.");
+          errores.push("Ingresa una dirección de entrega real (calle, número y colonia) para el envío a domicilio.");
         }
         if (!/^\d{5}$/.test(cpRaw)) {
-          errores.push("El c&oacute;digo postal debe tener exactamente 5 d&iacute;gitos num&eacute;ricos para env&iacute;o por paqueter&iacute;a.");
+          errores.push("El código postal debe tener exactamente 5 dígitos numéricos para envío por paquetería.");
         }
       }
       if (errores.length) {
-        out.innerHTML = `<div class="alert-error">${errores.map(e => `<div>? ${escapeHtml(e)}</div>`).join("")}</div>`;
+        out.innerHTML = `<div class="alert-error">${errores.map(e => `<div>• ${escapeHtml(e)}</div>`).join("")}</div>`;
         return;
       }
 
@@ -2550,14 +2700,37 @@
           throw new Error("Respuesta inválida del servidor. Intenta de nuevo.");
         }
 
-        if (!res.ok || !data || !data.ok) {
-          const msgErr = (data && data.error) ? data.error : "No se pudo registrar el apartado. Reintenta en unos segundos.";
-          out.innerHTML = `<div class="alert-error"><strong>No se registró el apartado</strong><span>${escapeHtml(msgErr)}</span></div>`;
+                if (!res.ok || !data || !data.ok) {
+          const msgErrRaw = (data && data.error) ? String(data.error) : "No se pudo registrar el apartado. Reintenta en unos segundos.";
+          const esStock = /stock|disponib|apartad|agotad|sin existencia|insuficiente/i.test(msgErrRaw);
+          if (esStock) {
+            out.innerHTML = `<div class="stock-warning" role="alert"><strong>Sin stock disponible:</strong> Ya no hay stock disponible para este producto porque está apartado. Actualizamos el catálogo; revisa las tallas disponibles.</div>`;
+            const avisoCart = out.firstElementChild;
+            setTimeout(() => { if (avisoCart && out.contains(avisoCart)) avisoCart.remove(); }, 4000);
+          } else {
+            out.innerHTML = `<div class="alert-error"><strong>No se registró el apartado</strong><span>${escapeHtml(msgErrRaw)}</span></div>`;
+          }
           await loadData();
+          renderCart();
           return;
         }
 
+        // Mostrar confirmación (usa data.detalle / fallback de state.cart) y arma enlaces WhatsApp
         showConfirmationView(data, nombreRaw, telLimpio, tipoEntrega, cpRaw, estacionMetro, direccionRaw);
+
+        // Limpiar carrito solo tras registro exitoso (pedido válido y registrado)
+        state.cart = [];
+        state.idempotencyKey = "";
+        try {
+          localStorage.removeItem("bjs_cart");
+          localStorage.removeItem("carrito");
+          localStorage.removeItem("cart");
+          localStorage.removeItem("bjs_cart_items");
+        } catch (_) {}
+        try { sessionStorage.removeItem("bjs_idem"); } catch (_) {}
+        // Actualizar UI de inmediato: contador=0, lista vacía, totales $0.00 MXN
+        renderCart();
+
         await loadData();
       } catch (err) {
         out.innerHTML = `<div class="alert-error"><strong>Error de conexión</strong><span>${escapeHtml(err.message)}</span></div>`;
@@ -2570,7 +2743,7 @@
     renderCart();
     loadData();
 </script>
-  <!-- Visor / Lightbox con galer&iacute;a (Anterior / Siguiente) -->
+  <!-- Visor / Lightbox con galería (Anterior / Siguiente) -->
 <div id="visor-imagen" class="visor-overlay" aria-hidden="true">
   <button id="visor-cerrar" class="visor-btn visor-cerrar" type="button" aria-label="Cerrar imagen">&times;</button>
   <button id="visor-prev" class="visor-btn visor-nav visor-prev" type="button" aria-label="Foto anterior">&lsaquo;</button>
@@ -2724,7 +2897,7 @@
 
     function abrirVisor(imgClic) {
       const gal = imgClic.closest(".gallery");
-      // Ignorar clicks fuera de galer&iacute;a de producto (header, QR, etc.)
+      // Ignorar clicks fuera de galería de producto (header, QR, etc.)
       if (!gal) return false;
 
       const data = leerFotosDeGallery(gal);
@@ -2770,7 +2943,7 @@
       if (e.target.closest("#visor-imagen, .biz-qr-row")) return;
       const img = e.target.closest("img");
       if (!img) return;
-      // Solo abrir para im&aacute;genes dentro de una galer&iacute;a de producto
+      // Solo abrir para imágenes dentro de una galería de producto
       if (!img.closest(".gallery")) return;
       if (img.naturalWidth === 0 && !img.dataset.src && !img.dataset.full) return;
       e.preventDefault();
