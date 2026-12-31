@@ -2511,5 +2511,194 @@
     renderCart();
     loadData();
   </script>
+<!-- Visor / Lightbox con galería (Anterior / Siguiente) -->
+<div id="visor-imagen" class="visor-overlay" aria-hidden="true">
+  <button id="visor-cerrar" class="visor-btn visor-cerrar" type="button" aria-label="Cerrar imagen">✕</button>
+  <button id="visor-prev" class="visor-btn visor-nav visor-prev" type="button" aria-label="Foto anterior">‹</button>
+  <img id="visor-img" class="visor-img" src="" alt="Vista completa del producto">
+  <button id="visor-next" class="visor-btn visor-nav visor-next" type="button" aria-label="Foto siguiente">›</button>
+  <div id="visor-contador" class="visor-contador">1 / 1</div>
+</div>
+
+<style>
+  .visor-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    background: rgba(0, 0, 0, 0.92);
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    user-select: none;
+  }
+  .visor-overlay.activo {
+    display: flex;
+  }
+  .visor-img {
+    max-width: 92vw;
+    max-height: 86vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .visor-btn {
+    position: fixed;
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    border: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .visor-btn:hover {
+    background: rgba(255, 255, 255, 0.35);
+  }
+  .visor-cerrar {
+    top: 16px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+    font-size: 20px;
+  }
+  .visor-nav {
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    height: 48px;
+    font-size: 32px;
+    line-height: 1;
+  }
+  .visor-prev { left: 14px; }
+  .visor-next { right: 14px; }
+  .visor-contador {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    font-family: system-ui, sans-serif;
+    font-size: 14px;
+    background: rgba(0, 0, 0, 0.55);
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .visor-oculto {
+    display: none !important;
+  }
+</style>
+
+<script>
+  (function () {
+    const visor = document.getElementById("visor-imagen");
+    const visorImg = document.getElementById("visor-img");
+    const btnCerrar = document.getElementById("visor-cerrar");
+    const btnPrev = document.getElementById("visor-prev");
+    const btnNext = document.getElementById("visor-next");
+    const contador = document.getElementById("visor-contador");
+
+    let galeria = [];
+    let indiceActual = 0;
+
+    function resolverSrc(el) {
+      return el.currentSrc || el.dataset.src || el.src || "";
+    }
+
+    function mostrarFoto() {
+      if (!galeria.length) return;
+      const item = galeria[indiceActual];
+      visorImg.src = item.src;
+      visorImg.alt = item.alt || "Vista completa del producto";
+
+      const hayVarias = galeria.length > 1;
+      btnPrev.classList.toggle("visor-oculto", !hayVarias);
+      btnNext.classList.toggle("visor-oculto", !hayVarias);
+      contador.classList.toggle("visor-oculto", !hayVarias);
+      contador.textContent = `${indiceActual + 1} / ${galeria.length}`;
+    }
+
+    function abrirVisor(imgClic) {
+      const contenedor = imgClic.closest(".carrusel, .carousel, .tarjeta-producto, .producto-card, [data-producto]");
+      const imgs = contenedor
+        ? Array.from(contenedor.querySelectorAll("img")).filter((el) => !el.closest("#visor-imagen"))
+        : [imgClic];
+
+      const vistos = new Set();
+      galeria = [];
+      imgs.forEach((el) => {
+        const src = resolverSrc(el);
+        if (src && !vistos.has(src)) {
+          vistos.add(src);
+          galeria.push({ src, alt: el.alt });
+        }
+      });
+
+      const srcClic = resolverSrc(imgClic);
+      indiceActual = Math.max(0, galeria.findIndex((item) => item.src === srcClic));
+
+      visor.classList.add("activo");
+      visor.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+      mostrarFoto();
+    }
+
+    function cambiarFoto(paso) {
+      if (galeria.length <= 1) return;
+      indiceActual = (indiceActual + paso + galeria.length) % galeria.length;
+      mostrarFoto();
+    }
+
+    function cerrarVisor() {
+      visor.classList.remove("activo");
+      visor.setAttribute("aria-hidden", "true");
+      visorImg.src = "";
+      document.body.style.overflow = "";
+    }
+
+    document.addEventListener("click", (e) => {
+      const img = e.target.closest("img[data-zoom], .carrusel img, .carousel img, .tarjeta-producto img, .producto-card img");
+      if (img && !img.closest("#visor-imagen")) {
+        e.preventDefault();
+        e.stopPropagation();
+        abrirVisor(img);
+      }
+    });
+
+    btnPrev.addEventListener("click", (e) => {
+      e.stopPropagation();
+      cambiarFoto(-1);
+    });
+    btnNext.addEventListener("click", (e) => {
+      e.stopPropagation();
+      cambiarFoto(1);
+    });
+    btnCerrar.addEventListener("click", cerrarVisor);
+    visor.addEventListener("click", (e) => {
+      if (e.target === visor) cerrarVisor();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!visor.classList.contains("activo")) return;
+      if (e.key === "Escape") cerrarVisor();
+      if (e.key === "ArrowLeft") cambiarFoto(-1);
+      if (e.key === "ArrowRight") cambiarFoto(1);
+    });
+
+    let touchStartX = 0;
+    visor.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+    visor.addEventListener("touchend", (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 50) {
+        cambiarFoto(diff > 0 ? -1 : 1);
+      }
+    }, { passive: true });
+  })();
+</script>
 </body>
 </html>
