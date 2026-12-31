@@ -2517,7 +2517,7 @@
   <button id="visor-prev" class="visor-btn visor-nav visor-prev" type="button" aria-label="Foto anterior">‹</button>
   <img id="visor-img" class="visor-img" alt="Vista completa del producto">
   <button id="visor-next" class="visor-btn visor-nav visor-next" type="button" aria-label="Foto siguiente">›</button>
-  <div id="visor-contador" class="visor-contador">1 / 1</div>
+  <div id="visor-contador" class="visor-contador">1 / 4</div>
 </div>
 
 <style>
@@ -2610,42 +2610,109 @@
     let btnCardPrev = null;
     let btnCardNext = null;
     let dotsCard = [];
+    let fotos = [];
+    let indice = 0;
+    let observer = null;
 
     function resolverSrc(el) {
       if (!el) return "";
       return el.currentSrc || el.dataset.src || el.dataset.full || el.getAttribute("src") || "";
     }
 
-    function actualizarContador() {
-      if (!contador) return;
-      if (!dotsCard.length) {
-        contador.classList.add("visor-oculto");
-        return;
-      }
-      const idxActivo = dotsCard.findIndex((d) =>
-        /active|activo|current|selected|is-active/i.test(d.className) ||
-        d.getAttribute("aria-current") === "true" ||
-        d.getAttribute("aria-selected") === "true"
-      );
-      if (idxActivo >= 0) {
-        contador.classList.remove("visor-oculto");
-        contador.textContent = `${idxActivo + 1} / ${dotsCard.length}`;
-      } else {
-        contador.classList.add("visor-oculto");
-      }
+    function extraerUrlsDeFondo(root) {
+      const urls = [];
+      if (!root) return urls;
+      root.querySelectorAll("*").forEach((el) => {
+        if (el.closest("#visor-imagen")) return;
+        const bg = getComputedStyle(el).backgroundImage;
+        if (!bg || bg === "none") return;
+        const matches = [...bg.matchAll(/url\(["']?([^"')]+)["']?\)/g)];
+        matches.forEach((m) => {
+          if (m[1] && !m[1].startsWith("data:")) urls.push(m[1]);
+        });
+      });
+      return urls;
     }
 
-    function sincronizarDesdeTarjeta() {
-      if (!imgOrigen) return;
-      const src = resolverSrc(imgOrigen);
-      if (src) {
-        visorImg.src = src;
-        visorImg.alt = imgOrigen.alt || "Vista completa del producto";
+    function recolectarFotos(card, imgInicial) {
+      const set = new Set();
+      const add = (u) => {
+        const s = (u || "").trim();
+        if (!s || s === window.location.href || s.includes("qrserver.com")) return;
+        set.add(s);
+      };
+
+      add(resolverSrc(imgInicial));
+
+      if (card) {
+        const host = card.closest("[data-images], [data-gallery], [data-fotos]") || card;
+        ["images", "gallery", "fotos"].forEach((k) => {
+          const raw = host.dataset?.[k];
+          if (!raw) return;
+          try {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) arr.forEach(add);
+          } catch (_) {
+            raw.split(/[|,]/).forEach(add);
+          }
+        });
+
+        card.querySelectorAll("img").forEach((el) => {
+          if (el.closest("#visor-imagen, .biz-qr-row")) return;
+          add(resolverSrc(el));
+        });
+
+        extraerUrlsDeFondo(card).forEach(add);
       }
-      actualizarContador();
+
+      return Array.from(set);
+    }
+
+    function obtenerIndiceDotActivo() {
+      if (!dotsCard.length) return -1;
+      return dotsCard.findIndex((d) =>
+        /active|activo|current|selected|is-active/i.test(d.className) ||
+        d.getAttribute("aria-current") === "true" ||
+        d.getAttribute("aria-selected") === "true" ||
+        parseFloat(getComputedStyle(d).opacity) > 0.85 && getComputedStyle(d).backgroundColor !== "rgba(0, 0, 0, 0)"
+      );
+    }
+
+    function actualizarUI() {
+      const total = Math.max(fotos.length, dotsCard.length, 1);
+      const dotIdx = obtenerIndiceDotActivo();
+      const actual = dotIdx >= 0 ? dotIdx : indice;
+
+      if (contador) {
+        if (total > 1) {
+          contador.classList.remove("visor-oculto");
+          contador.textContent = `${Math.min(actual + 1, total)} / ${total}`;
+        } else {
+          contador.classList.add("visor-oculto");
+        }
+      }
+
+      if (fotos.length) {
+        const srcActual = fotos[indice % fotos.length];
+        if (srcActual && visorImg.getAttribute("src") !== srcActual) {
+          visorImg.src = srcActual;
+        }
+      } else if (imgOrigen) {
+        const s = resolverSrc(imgOrigen);
+        if (s) visorImg.src = s;
+      }
+      visorImg.alt = imgOrigen?.alt || "Vista completa del producto";
+    }
+
+    function desconectarObserver() {
+      if (observer) {
+        observer.disconnect();
+        observer = null;
+      }
     }
 
     function abrirVisor(imgClic) {
+      desconectarObserver();
       imgOrigen = imgClic;
       cardOrigen =
         imgClic.closest(".gallery")?.parentElement ||
@@ -2673,35 +2740,64 @@
           })
         : [];
 
-      const tieneCarrusel = !!(btnCardPrev || btnCardNext || dotsCard.length > 1);
+      fotos = recolectarFotos(cardOrigen, imgClic);
+      const srcClic = resolverSrc(imgClic);
+      const found = fotos.indexOf(srcClic);
+      indice = found >= 0 ? found : 0;
+
+      const tieneCarrusel = !!(btnCardPrev || btnCardNext || dotsCard.length > 1 || fotos.length > 1);
       if (btnPrev) btnPrev.classList.toggle("visor-oculto", !tieneCarrusel);
       if (btnNext) btnNext.classList.toggle("visor-oculto", !tieneCarrusel);
 
-      sincronizarDesdeTarjeta();
       visor.classList.add("activo");
       visor.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
+      actualizarUI();
+
+      if (cardOrigen) {
+        observer = new MutationObserver(() => {
+          const nuevas = recolectarFotos(cardOrigen, imgOrigen);
+          if (nuevas.length > fotos.length) fotos = nuevas;
+          const srcNow = resolverSrc(imgOrigen);
+          const idxNow = fotos.indexOf(srcNow);
+          if (idxNow >= 0) indice = idxNow;
+          actualizarUI();
+        });
+        observer.observe(cardOrigen, { attributes: true, childList: true, subtree: true });
+      }
       return true;
     }
 
     function cambiarFoto(paso) {
+      const total = Math.max(fotos.length, dotsCard.length, 1);
+      if (total <= 1) return;
+
+      const antes = resolverSrc(imgOrigen);
       const targetBtn = paso > 0 ? btnCardNext : btnCardPrev;
       if (targetBtn) {
         targetBtn.click();
-        setTimeout(sincronizarDesdeTarjeta, 80);
-        return;
+      } else if (dotsCard.length > 1) {
+        const cur = Math.max(0, obtenerIndiceDotActivo());
+        dotsCard[(cur + paso + dotsCard.length) % dotsCard.length].click();
       }
-      if (dotsCard.length > 1) {
-        const idxActual = Math.max(0, dotsCard.findIndex((d) =>
-          /active|activo|current|selected|is-active/i.test(d.className)
-        ));
-        const siguiente = (idxActual + paso + dotsCard.length) % dotsCard.length;
-        dotsCard[siguiente].click();
-        setTimeout(sincronizarDesdeTarjeta, 80);
-      }
+
+      setTimeout(() => {
+        const despues = resolverSrc(imgOrigen);
+        const dotIdx = obtenerIndiceDotActivo();
+        if (despues && despues !== antes) {
+          if (!fotos.includes(despues)) fotos.push(despues);
+          indice = fotos.indexOf(despues);
+        } else if (dotIdx >= 0) {
+          indice = dotIdx % Math.max(fotos.length, 1);
+        } else if (fotos.length > 1) {
+          indice = (indice + paso + fotos.length) % fotos.length;
+        }
+        actualizarUI();
+      }, 120);
     }
 
     function cerrarVisor() {
+      desconectarObserver();
       visor.classList.remove("activo");
       visor.setAttribute("aria-hidden", "true");
       visorImg.removeAttribute("src");
@@ -2710,6 +2806,8 @@
       btnCardPrev = null;
       btnCardNext = null;
       dotsCard = [];
+      fotos = [];
+      indice = 0;
       document.body.style.overflow = "";
     }
 
