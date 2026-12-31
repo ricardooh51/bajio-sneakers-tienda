@@ -2522,70 +2522,73 @@
 
 <style>
   .visor-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 2147483647;
-    background: rgba(0, 0, 0, 0.92);
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
+    display: none !important;
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 2147483647 !important;
+    background: rgba(0, 0, 0, 0.92) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 16px !important;
     user-select: none;
   }
   .visor-overlay.activo {
-    display: flex;
+    display: flex !important;
   }
   .visor-img {
-    max-width: 92vw;
-    max-height: 86vh;
-    width: auto;
-    height: auto;
-    object-fit: contain;
+    max-width: 92vw !important;
+    max-height: 86vh !important;
+    width: auto !important;
+    height: auto !important;
+    object-fit: contain !important;
     border-radius: 8px;
+    background: #fff;
   }
   .visor-btn {
-    position: fixed;
-    background: rgba(255, 255, 255, 0.18);
-    color: #fff;
-    border: 0;
-    border-radius: 999px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    position: fixed !important;
+    z-index: 2147483647 !important;
+    background: rgba(255, 255, 255, 0.22) !important;
+    color: #fff !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     transition: background 0.2s;
   }
   .visor-btn:hover {
-    background: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.38) !important;
   }
   .visor-cerrar {
-    top: 16px;
-    right: 16px;
-    width: 44px;
-    height: 44px;
-    font-size: 20px;
+    top: 16px !important;
+    right: 16px !important;
+    width: 44px !important;
+    height: 44px !important;
+    font-size: 20px !important;
   }
   .visor-nav {
-    top: 50%;
-    transform: translateY(-50%);
-    width: 48px;
-    height: 48px;
-    font-size: 32px;
-    line-height: 1;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 52px !important;
+    height: 52px !important;
+    font-size: 34px !important;
+    line-height: 1 !important;
   }
-  .visor-prev { left: 14px; }
-  .visor-next { right: 14px; }
+  .visor-prev { left: 16px !important; }
+  .visor-next { right: 16px !important; }
   .visor-contador {
-    position: fixed;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%);
-    color: #fff;
+    position: fixed !important;
+    z-index: 2147483647 !important;
+    bottom: 18px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    color: #fff !important;
     font-family: system-ui, sans-serif;
-    font-size: 14px;
-    background: rgba(0, 0, 0, 0.55);
-    padding: 6px 14px;
-    border-radius: 999px;
+    font-size: 14px !important;
+    background: rgba(0, 0, 0, 0.65) !important;
+    padding: 6px 14px !important;
+    border-radius: 999px !important;
   }
   .visor-oculto {
     display: none !important;
@@ -2602,78 +2605,111 @@
     const contador = document.getElementById("visor-contador");
     if (!visor || !visorImg) return;
 
-    let galeria = [];
-    let indiceActual = 0;
+    let imgOrigen = null;
+    let cardOrigen = null;
+    let btnCardPrev = null;
+    let btnCardNext = null;
+    let dotsCard = [];
 
     function resolverSrc(el) {
       if (!el) return "";
       return el.currentSrc || el.dataset.src || el.dataset.full || el.getAttribute("src") || "";
     }
 
-    function recolectarGaleria(imgClic) {
-      const vistos = new Set();
-      const lista = [];
-      const agregar = (src, alt) => {
-        const limpio = (src || "").trim();
-        if (!limpio || limpio === window.location.href || vistos.has(limpio)) return;
-        vistos.add(limpio);
-        lista.push({ src: limpio, alt: alt || "Vista completa del producto" });
-      };
-
-      const tarjeta = imgClic.closest(
-        ".gallery, .carrusel, .carousel, .tarjeta-producto, .producto-card, .product-card, .card, [data-producto], article"
-      );
-      const alcance = tarjeta || imgClic.parentElement;
-      if (alcance) {
-        alcance.querySelectorAll("img").forEach((el) => {
-          if (el.closest("#visor-imagen, .biz-qr-row")) return;
-          if (el.naturalWidth === 0 && !el.dataset.src && !el.dataset.full) return;
-          agregar(resolverSrc(el), el.alt);
-        });
+    function actualizarContador() {
+      if (!contador) return;
+      if (!dotsCard.length) {
+        contador.classList.add("visor-oculto");
+        return;
       }
-      agregar(resolverSrc(imgClic), imgClic.alt);
-      return lista;
+      const idxActivo = dotsCard.findIndex((d) =>
+        /active|activo|current|selected|is-active/i.test(d.className) ||
+        d.getAttribute("aria-current") === "true" ||
+        d.getAttribute("aria-selected") === "true"
+      );
+      if (idxActivo >= 0) {
+        contador.classList.remove("visor-oculto");
+        contador.textContent = `${idxActivo + 1} / ${dotsCard.length}`;
+      } else {
+        contador.classList.add("visor-oculto");
+      }
     }
 
-    function mostrarFoto() {
-      if (!galeria.length) return;
-      const item = galeria[indiceActual];
-      visorImg.src = item.src;
-      visorImg.alt = item.alt;
-
-      const hayVarias = galeria.length > 1;
-      if (btnPrev) btnPrev.classList.toggle("visor-oculto", !hayVarias);
-      if (btnNext) btnNext.classList.toggle("visor-oculto", !hayVarias);
-      if (contador) {
-        contador.classList.toggle("visor-oculto", !hayVarias);
-        contador.textContent = `${indiceActual + 1} / ${galeria.length}`;
+    function sincronizarDesdeTarjeta() {
+      if (!imgOrigen) return;
+      const src = resolverSrc(imgOrigen);
+      if (src) {
+        visorImg.src = src;
+        visorImg.alt = imgOrigen.alt || "Vista completa del producto";
       }
+      actualizarContador();
     }
 
     function abrirVisor(imgClic) {
-      galeria = recolectarGaleria(imgClic);
-      if (!galeria.length) return false;
-      const srcClic = resolverSrc(imgClic);
-      const idx = galeria.findIndex((item) => item.src === srcClic);
-      indiceActual = idx >= 0 ? idx : 0;
+      imgOrigen = imgClic;
+      cardOrigen =
+        imgClic.closest(".gallery")?.parentElement ||
+        imgClic.closest("article, .card, .product-card, .producto-card, .tarjeta-producto") ||
+        imgClic.parentElement;
 
+      const botones = cardOrigen ? Array.from(cardOrigen.querySelectorAll("button")) : [];
+      btnCardPrev = botones.find((b) =>
+        /[‹<←]/.test(b.textContent) || /prev|anterior|izq/i.test(b.className + " " + (b.getAttribute("aria-label") || ""))
+      );
+      btnCardNext = botones.find((b) =>
+        /[›>→]/.test(b.textContent) || /next|siguiente|der/i.test(b.className + " " + (b.getAttribute("aria-label") || ""))
+      );
+
+      dotsCard = cardOrigen
+        ? Array.from(cardOrigen.querySelectorAll("button, span, div")).filter((el) => {
+            const r = el.getBoundingClientRect();
+            const cs = getComputedStyle(el);
+            return (
+              !el.closest("#visor-imagen") &&
+              r.width > 3 && r.width <= 18 &&
+              r.height > 3 && r.height <= 18 &&
+              parseFloat(cs.borderRadius) >= 3
+            );
+          })
+        : [];
+
+      const tieneCarrusel = !!(btnCardPrev || btnCardNext || dotsCard.length > 1);
+      if (btnPrev) btnPrev.classList.toggle("visor-oculto", !tieneCarrusel);
+      if (btnNext) btnNext.classList.toggle("visor-oculto", !tieneCarrusel);
+
+      sincronizarDesdeTarjeta();
       visor.classList.add("activo");
       visor.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
-      mostrarFoto();
       return true;
     }
 
     function cambiarFoto(paso) {
-      if (galeria.length <= 1) return;
-      indiceActual = (indiceActual + paso + galeria.length) % galeria.length;
-      mostrarFoto();
+      const targetBtn = paso > 0 ? btnCardNext : btnCardPrev;
+      if (targetBtn) {
+        targetBtn.click();
+        setTimeout(sincronizarDesdeTarjeta, 80);
+        return;
+      }
+      if (dotsCard.length > 1) {
+        const idxActual = Math.max(0, dotsCard.findIndex((d) =>
+          /active|activo|current|selected|is-active/i.test(d.className)
+        ));
+        const siguiente = (idxActual + paso + dotsCard.length) % dotsCard.length;
+        dotsCard[siguiente].click();
+        setTimeout(sincronizarDesdeTarjeta, 80);
+      }
     }
 
     function cerrarVisor() {
       visor.classList.remove("activo");
       visor.setAttribute("aria-hidden", "true");
       visorImg.removeAttribute("src");
+      imgOrigen = null;
+      cardOrigen = null;
+      btnCardPrev = null;
+      btnCardNext = null;
+      dotsCard = [];
       document.body.style.overflow = "";
     }
 
@@ -2683,10 +2719,10 @@
       if (!img) return;
       if (img.closest("header, nav, .biz-qr-row") && !img.dataset.zoom) return;
       if (img.naturalWidth === 0 && !img.dataset.src && !img.dataset.full) return;
-      if (abrirVisor(img)) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
+
+      e.preventDefault();
+      e.stopPropagation();
+      abrirVisor(img);
     }, true);
 
     btnPrev?.addEventListener("click", (e) => { e.stopPropagation(); cambiarFoto(-1); });
