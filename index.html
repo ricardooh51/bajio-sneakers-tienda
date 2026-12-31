@@ -2511,88 +2511,7 @@
     renderCart();
     loadData();
   </script>
-<!-- Visor / Lightbox con galería (Anterior / Siguiente) -->
-<div id="visor-imagen" class="visor-overlay" aria-hidden="true">
-  <button id="visor-cerrar" class="visor-btn visor-cerrar" type="button" aria-label="Cerrar imagen">✕</button>
-  <button id="visor-prev" class="visor-btn visor-nav visor-prev" type="button" aria-label="Foto anterior">‹</button>
-  <img id="visor-img" class="visor-img" alt="Vista completa del producto">
-  <button id="visor-next" class="visor-btn visor-nav visor-next" type="button" aria-label="Foto siguiente">›</button>
-  <div id="visor-contador" class="visor-contador">1 / 1</div>
-</div>
-
-<style>
-  .visor-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    background: rgba(0, 0, 0, 0.92);
-    align-items: center;
-    justify-content: center;
-    padding: 16px;
-    user-select: none;
-  }
-  .visor-overlay.activo {
-    display: flex;
-  }
-  .visor-img {
-    max-width: 92vw;
-    max-height: 86vh;
-    width: auto;
-    height: auto;
-    object-fit: contain;
-    border-radius: 8px;
-  }
-  .visor-btn {
-    position: fixed;
-    background: rgba(255, 255, 255, 0.18);
-    color: #fff;
-    border: 0;
-    border-radius: 999px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s;
-  }
-  .visor-btn:hover {
-    background: rgba(255, 255, 255, 0.35);
-  }
-  .visor-cerrar {
-    top: 16px;
-    right: 16px;
-    width: 44px;
-    height: 44px;
-    font-size: 20px;
-  }
-  .visor-nav {
-    top: 50%;
-    transform: translateY(-50%);
-    width: 48px;
-    height: 48px;
-    font-size: 32px;
-    line-height: 1;
-  }
-  .visor-prev { left: 14px; }
-  .visor-next { right: 14px; }
-  .visor-contador {
-    position: fixed;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%);
-    color: #fff;
-    font-family: system-ui, sans-serif;
-    font-size: 14px;
-    background: rgba(0, 0, 0, 0.55);
-    padding: 6px 14px;
-    border-radius: 999px;
-  }
-  .visor-oculto {
-    display: none !important;
-  }
-</style>
-
-<script>
+  <script>
   (function () {
     const visor = document.getElementById("visor-imagen");
     const visorImg = document.getElementById("visor-img");
@@ -2604,16 +2523,66 @@
 
     let galeria = [];
     let indiceActual = 0;
+    let imgOrigen = null;
 
     function resolverSrc(el) {
+      if (!el) return "";
       return el.currentSrc || el.dataset.src || el.dataset.full || el.getAttribute("src") || "";
+    }
+
+    function recolectarGaleria(imgClic) {
+      const vistos = new Set();
+      const lista = [];
+
+      const agregar = (src, alt) => {
+        const limpio = (src || "").trim();
+        if (!limpio || limpio === window.location.href || vistos.has(limpio)) return;
+        vistos.add(limpio);
+        lista.push({ src: limpio, alt: alt || "Vista completa del producto" });
+      };
+
+      const tarjeta = imgClic.closest(
+        ".tarjeta-producto, .producto-card, .product-card, .card, [data-producto], article"
+      );
+
+      // 1) Si la tarjeta o algún padre guarda JSON/CSV de imágenes en data-*
+      const dataHost = imgClic.closest("[data-images], [data-gallery], [data-fotos]") || tarjeta;
+      if (dataHost) {
+        const raw = dataHost.dataset.images || dataHost.dataset.gallery || dataHost.dataset.fotos;
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) parsed.forEach((u) => agregar(u, imgClic.alt));
+          } catch (_) {
+            raw.split(/[|,]/).forEach((u) => agregar(u, imgClic.alt));
+          }
+        }
+      }
+
+      // 2) Todas las <img> dentro de la tarjeta (excluyendo visor y QR)
+      const alcance = tarjeta || imgClic.closest(".gallery, .carrusel, .carousel") || imgClic.parentElement;
+      if (alcance) {
+        alcance.querySelectorAll("img").forEach((el) => {
+          if (el.closest("#visor-imagen, .biz-qr-row")) return;
+          if (el.naturalWidth === 0 && !el.dataset.src && !el.dataset.full) return;
+          agregar(resolverSrc(el), el.alt);
+        });
+      }
+
+      // 3) Garantiza incluir la imagen clicada
+      agregar(resolverSrc(imgClic), imgClic.alt);
+      return lista;
     }
 
     function mostrarFoto() {
       if (!galeria.length) return;
       const item = galeria[indiceActual];
       visorImg.src = item.src;
-      visorImg.alt = item.alt || "Vista completa del producto";
+      visorImg.alt = item.alt;
+
+      if (imgOrigen && imgOrigen.isConnected) {
+        imgOrigen.src = item.src;
+      }
 
       const hayVarias = galeria.length > 1;
       if (btnPrev) btnPrev.classList.toggle("visor-oculto", !hayVarias);
@@ -2625,29 +2594,13 @@
     }
 
     function abrirVisor(imgClic) {
-      const contenedor = imgClic.closest(
-        ".gallery, .carrusel, .carousel, .tarjeta-producto, .producto-card, .product-card, [data-producto], article"
-      );
-      const imgs = contenedor
-        ? Array.from(contenedor.querySelectorAll("img")).filter(
-            (el) => !el.closest("#visor-imagen, .biz-qr-row")
-          )
-        : [imgClic];
-
-      const vistos = new Set();
-      galeria = [];
-      imgs.forEach((el) => {
-        const src = resolverSrc(el);
-        if (src && !vistos.has(src)) {
-          vistos.add(src);
-          galeria.push({ src, alt: el.alt });
-        }
-      });
-
+      imgOrigen = imgClic;
+      galeria = recolectarGaleria(imgClic);
       if (!galeria.length) return;
 
       const srcClic = resolverSrc(imgClic);
-      indiceActual = Math.max(0, galeria.findIndex((item) => item.src === srcClic));
+      const idx = galeria.findIndex((item) => item.src === srcClic);
+      indiceActual = idx >= 0 ? idx : 0;
 
       visor.style.zIndex = "2147483647";
       visor.classList.add("activo");
@@ -2666,6 +2619,7 @@
       visor.classList.remove("activo");
       visor.setAttribute("aria-hidden", "true");
       visorImg.removeAttribute("src");
+      imgOrigen = null;
       document.body.style.overflow = "";
     }
 
