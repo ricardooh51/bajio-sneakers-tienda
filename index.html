@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bajío Sneakers — Catálogo y Apartados</title>
+  <title>Bazar Express - Cat&aacute;logo y Apartados</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@600;700&family=Open+Sans:wght@400;600;700&family=Spline+Sans+Mono:wght@500;600&display=swap" rel="stylesheet" />
@@ -110,14 +110,15 @@
     .header-inner {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 12px 16px;
+      padding: 8px 16px;
+      min-height: 96px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
     @media (min-width: 768px) {
-      .header-inner { padding: 14px 24px; }
+      .header-inner { padding: 10px 24px; min-height: 100px; }
     }
     .brand {
       display: inline-flex;
@@ -136,6 +137,24 @@
       height: 24px;
       flex-shrink: 0;
       display: block;
+    }
+    .brand-logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      height: 84px;
+      max-height: 90px;
+    }
+    .brand-logo {
+      display: block;
+      height: 84px;
+      max-height: 90px;
+      width: auto;
+      object-fit: contain;
+      flex-shrink: 0;
+      transform: scale(1.18);
+      transform-origin: center;
     }
     .header-nav {
       display: none;
@@ -1324,12 +1343,10 @@
 
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" id="brand-home" href="#catalogo">
-        <svg class="brand-mark" viewBox="0 0 36 28" fill="none" aria-hidden="true">
-          <path d="M2 2 L34 14 L2 26 L10 21 L24 14 L10 7 Z" fill="#0047BA"/>
-          <path d="M8 8 L22 14 L8 20 L12 14 Z" fill="#00AEEF"/>
-        </svg>
-        <span id="store-name">Bajío Sneakers</span>
+      <a class="brand" id="brand-home" href="#catalogo" aria-label="Inicio">
+        <span class="brand-logo-wrap">
+          <img src="Bazar_Express.webp" alt="Bazar Express" class="brand-logo" />
+        </span>
       </a>
 
       <nav class="header-nav" aria-label="Navegación principal">
@@ -1472,7 +1489,7 @@
             <a id="biz-wa-link" class="btn-primary" target="_blank" rel="noopener">WhatsApp directo</a>
           </div>
           <div class="biz-qr-row">
-            <img id="biz-qr-img" alt="QR Bajío Sneakers" width="96" height="96" style="display:none;" />
+            <img id="biz-qr-img" alt="QR Bazar Express" width="96" height="96" style="display:none;" />
             <div>
               <strong style="font-size:13px;display:block;margin-bottom:3px;">Escanea y comparte el catálogo</strong>
               <span style="font-size:12px;color:var(--muted);">Abre el inventario en vivo desde cualquier celular.</span>
@@ -1480,7 +1497,7 @@
           </div>
         </div>
         <div class="map-box">
-          <iframe id="biz-map-embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Ubicación Bajío Sneakers"></iframe>
+          <iframe id="biz-map-embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Ubicaci&oacute;n Bazar Express"></iframe>
         </div>
       </div>
     </section>
@@ -1623,7 +1640,7 @@
   <footer class="site-footer">
     <div class="footer-inner">
       <div>
-        <div class="footer-brand">Bajío Sneakers</div>
+        <div class="footer-brand">Bazar Express</div>
         <div class="footer-sub">Pedidos y atención directa por WhatsApp · <span class="mono">+52 55 5197 5231</span></div>
       </div>
       <div class="footer-links">
@@ -1652,26 +1669,31 @@
         <span class="form-hint">Mínimo nombre y apellido.</span>
       </label>
 
-      <label class="form-label">Teléfono / WhatsApp
-        <input id="cliente-tel" class="input-field mono" type="tel" placeholder="Ej. 5551975231" />
-        <span class="form-hint">10 dígitos numéricos (acepta espacios, guiones o +52).</span>
+            <label class="form-label">Tel&eacute;fono / WhatsApp
+        <input id="cliente-tel" class="input-field mono" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="Ej. 5551975231" autocomplete="tel" />
+        <span class="form-hint">Ingresa 10 d&iacute;gitos num&eacute;ricos (solo n&uacute;meros).</span>
       </label>
 
       <label class="form-label">Modalidad de entrega
         <select id="entrega-tipo" class="select-field">
-          <option value="RECOLECCION">Recolección en local (Chimalhuacán, 56340) — $0 MXN</option>
-          <option value="PUNTO_METRO">Punto Metro CDMX (estación a convenir) — $0 MXN fijo</option>
-          <option value="ENVIO_PAQUETERIA">Envío por paquetería (CP 5 dígitos obligatorio)</option>
+          <option value="RECOLECCION">Recolecci&oacute;n en local (Chimalhuac&aacute;n, 56340) - $0 MXN</option>
+          <option value="PUNTO_METRO">Punto Metro CDMX (estaci&oacute;n a convenir) - $0 MXN fijo</option>
+          <option value="ENVIO_PAQUETERIA">Env&iacute;o por paqueter&iacute;a (CP 5 d&iacute;gitos obligatorio)</option>
         </select>
       </label>
 
-      <label class="form-label" id="metro-wrap" style="display:none;">Estación de Metro CDMX sugerida
+      <label class="form-label" id="metro-wrap" style="display:none;">Estaci&oacute;n de Metro CDMX sugerida
         <input id="estacion-metro" class="input-field" type="text" placeholder="Ej. Pantitlán, Chabacano..." />
       </label>
 
-      <label class="form-label" id="cp-wrap" style="display:none;">Código Postal (5 dígitos)
-        <input id="cliente-cp" class="input-field mono" type="text" inputmode="numeric" maxlength="5" placeholder="Ej. 06700" />
-        <span class="form-hint">Obligatorio únicamente para envío por paquetería.</span>
+      <label class="form-label" id="cp-wrap" style="display:none;">C&oacute;digo Postal (5 d&iacute;gitos)
+        <input id="cliente-cp" class="input-field mono" type="text" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="Ej. 06700" autocomplete="postal-code" placeholder="Ej. 06700" />
+        <span class="form-hint">Obligatorio solo para env&iacute;o por paqueter&iacute;a: escribe un CP de 5 d&iacute;gitos.</span>
+      </label>
+
+      <label class="form-label" id="direccion-wrap" style="display:none;">Direcci&oacute;n de entrega (env&iacute;o a domicilio)
+        <input id="cliente-direccion" class="input-field" type="text" maxlength="180" placeholder="Calle, n&uacute;mero, colonia y referencias" autocomplete="street-address" />
+        <span class="form-hint">Obligatoria para env&iacute;o por paqueter&iacute;a. No se pide para recolecci&oacute;n local ni Punto Metro CDMX.</span>
       </label>
 
       <div class="summary-box" id="cart-summary"></div>
@@ -1860,7 +1882,7 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function showConfirmationView(data, nombreRaw, telLimpio, tipoEntrega, cpRaw, estacionMetro) {
+    function showConfirmationView(data, nombreRaw, telLimpio, tipoEntrega, cpRaw, estacionMetro, direccionRaw) {
       const cfg = state.config || {};
       const minVigencia = Number(data.minutos_apartado || cfg.minutos_apartado || 60);
       const primerNombre = nombreRaw.split(/\s+/)[0] || "cliente";
@@ -1879,8 +1901,9 @@
           ? `Punto Metro CDMX — Estación ${metroResp} ($0.00 MXN fijo)`
           : "Punto Metro CDMX — Estación a convenir ($0.00 MXN fijo)";
         costoEnvioTxt = "$0.00 MXN";
-      } else if (entregaResp === "ENVIO_PAQUETERIA") {
-        textoEntrega = `Envío por paquetería — CP ${cpResp || "por confirmar"}`;
+            } else if (entregaResp === "ENVIO_PAQUETERIA") {
+        const dirResp = String(data.direccion || direccionRaw || "").trim();
+        textoEntrega = `Env&iacute;o por paqueter&iacute;a - CP ${cpResp || "por confirmar"}${dirResp ? ` - ${dirResp}` : ""}`;
         costoEnvioTxt = "Por cotizar";
       }
 
@@ -1987,7 +2010,8 @@
         const pctMayoreo = Math.round(Number((cat.config && cat.config.descuento_mayoreo) || 0.05) * 100);
         const waNumero = String((cat.config && cat.config.whatsapp) || "525551975231").replace(/\D/g, "");
 
-        document.getElementById("store-name").textContent = cat.config.nombre_tienda || "Bajío Sneakers";
+        const storeNameEl = document.getElementById("store-name");
+      if (storeNameEl) storeNameEl.textContent = cat.config.nombre_tienda || "Bazar Express";
         document.getElementById("topbar").textContent = `Mayoreo -${pctMayoreo}% desde ${minMayoreo} pares · Pedidos +${UMBRAL_NEGOCIACION_PARES} pares con asesor`;
         document.getElementById("hero-subtitle").innerHTML =
           `Obtén <strong>${pctMayoreo}% de descuento</strong> a partir de ${minMayoreo} pares; pedidos mayores a ${UMBRAL_NEGOCIACION_PARES} pares con negociación directa con asesor.`;
@@ -2164,6 +2188,9 @@
           .map(n => `<option value="${n}" ${n === chosenQty ? "selected" : ""}>${n} ${n === 1 ? "par" : "pares"}</option>`)
           .join("");
 
+        const galleryPhotos = photos.map(url => state.photoFallback[url] || url);
+        const galleryPhotosAttr = escapeHtml(JSON.stringify(galleryPhotos));
+
         const galleryControls = photos.length > 1 ? `
           <button type="button" class="gallery-btn prev" data-model="${escapeHtml(m.modelo)}" data-dir="-1" aria-label="Foto anterior">‹</button>
           <button type="button" class="gallery-btn next" data-model="${escapeHtml(m.modelo)}" data-dir="1" aria-label="Foto siguiente">›</button>
@@ -2176,7 +2203,7 @@
 
         return `
           <article class="card">
-            <div class="gallery">
+            <div class="gallery" data-model="${escapeHtml(m.modelo)}" data-photos="${galleryPhotosAttr}" data-photo-index="${currentPhotoIdx}">
               ${displaySrc
                 ? `<img src="${escapeHtml(displaySrc)}" data-original-src="${escapeHtml(currentPhoto)}" data-model="${escapeHtml(m.modelo)}" alt="${escapeHtml(m.modelo)}" loading="lazy" onerror="handlePhotoError(this)" />`
                 : `<div class="gallery-fallback">Foto no disponible</div>`}
@@ -2368,12 +2395,37 @@
     }
 
     // Event bindings
-    document.getElementById("entrega-tipo").onchange = e => {
-      const tipo = normalizarEntrega(e.target.value);
+    function syncEntregaUI() {
+      const tipo = normalizarEntrega(document.getElementById("entrega-tipo").value);
       document.getElementById("metro-wrap").style.display = tipo === "PUNTO_METRO" ? "flex" : "none";
       document.getElementById("cp-wrap").style.display = tipo === "ENVIO_PAQUETERIA" ? "flex" : "none";
+      const dirWrap = document.getElementById("direccion-wrap");
+      if (dirWrap) dirWrap.style.display = tipo === "ENVIO_PAQUETERIA" ? "flex" : "none";
       renderCart();
-    };
+    }
+    document.getElementById("entrega-tipo").onchange = syncEntregaUI;
+
+    // Sanitizaci&oacute;n en vivo: tel&eacute;fono y CP solo n&uacute;meros
+    const telInput = document.getElementById("cliente-tel");
+    telInput.addEventListener("input", () => {
+      const soloDigitos = telInput.value.replace(/\D/g, "").slice(0, 10);
+      if (telInput.value !== soloDigitos) telInput.value = soloDigitos;
+    });
+    telInput.addEventListener("paste", (e) => {
+      e.preventDefault();
+      const pegado = (e.clipboardData || window.clipboardData).getData("text") || "";
+      telInput.value = pegado.replace(/\D/g, "").slice(0, 10);
+    });
+    const cpInput = document.getElementById("cliente-cp");
+    cpInput.addEventListener("input", () => {
+      const soloDigitos = cpInput.value.replace(/\D/g, "").slice(0, 5);
+      if (cpInput.value !== soloDigitos) cpInput.value = soloDigitos;
+    });
+    cpInput.addEventListener("paste", (e) => {
+      e.preventDefault();
+      const pegado = (e.clipboardData || window.clipboardData).getData("text") || "";
+      cpInput.value = pegado.replace(/\D/g, "").slice(0, 5);
+    });
 
     document.getElementById("search-input").oninput = e => {
       state.busqueda = e.target.value;
@@ -2438,20 +2490,26 @@
       const telLimpio = limpiarTelefono(document.getElementById("cliente-tel").value);
       const tipoEntrega = normalizarEntrega(document.getElementById("entrega-tipo").value);
       const estacionMetro = document.getElementById("estacion-metro").value.trim();
-      const cpRaw = document.getElementById("cliente-cp").value.trim();
+      const cpRaw = document.getElementById("cliente-cp").value.replace(/\D/g, "").slice(0, 5);
+      const direccionRaw = (document.getElementById("cliente-direccion")?.value || "").trim();
 
       const errores = [];
       if (!nombreRaw || nombreRaw.split(/\s+/).filter(Boolean).length < 2) {
-        errores.push("Ingresa tu nombre completo (mínimo 2 palabras).");
+        errores.push("Ingresa tu nombre completo (m&iacute;nimo 2 palabras).");
       }
       if (!/^\d{10}$/.test(telLimpio)) {
-        errores.push("Ingresa un teléfono WhatsApp válido de exactamente 10 dígitos.");
+        errores.push("Ingresa un n&uacute;mero de tel&eacute;fono v&aacute;lido de 10 d&iacute;gitos.");
       }
-      if (tipoEntrega === "ENVIO_PAQUETERIA" && !/^\d{5}$/.test(cpRaw)) {
-        errores.push("El Código Postal de 5 dígitos es obligatorio para envío por paquetería.");
+      if (tipoEntrega === "ENVIO_PAQUETERIA") {
+        if (!direccionRaw || direccionRaw.length < 10) {
+          errores.push("Ingresa una direcci&oacute;n de entrega real (calle, n&uacute;mero y colonia) para el env&iacute;o a domicilio.");
+        }
+        if (!/^\d{5}$/.test(cpRaw)) {
+          errores.push("El c&oacute;digo postal debe tener exactamente 5 d&iacute;gitos num&eacute;ricos para env&iacute;o por paqueter&iacute;a.");
+        }
       }
       if (errores.length) {
-        out.innerHTML = `<div class="alert-error">${errores.map(e => `<div>• ${escapeHtml(e)}</div>`).join("")}</div>`;
+        out.innerHTML = `<div class="alert-error">${errores.map(e => `<div>? ${escapeHtml(e)}</div>`).join("")}</div>`;
         return;
       }
 
@@ -2472,6 +2530,7 @@
         entrega_tipo: tipoEntrega,
         codigo_postal: tipoEntrega === "ENVIO_PAQUETERIA" ? cpRaw : "",
         estacion_metro: tipoEntrega === "PUNTO_METRO" ? estacionMetro : "",
+        direccion: tipoEntrega === "ENVIO_PAQUETERIA" ? direccionRaw : "",
         items: state.cart.map(i => ({ sku: i.sku, cantidad: i.cantidad }))
       };
 
@@ -2498,7 +2557,7 @@
           return;
         }
 
-        showConfirmationView(data, nombreRaw, telLimpio, tipoEntrega, cpRaw, estacionMetro);
+        showConfirmationView(data, nombreRaw, telLimpio, tipoEntrega, cpRaw, estacionMetro, direccionRaw);
         await loadData();
       } catch (err) {
         out.innerHTML = `<div class="alert-error"><strong>Error de conexión</strong><span>${escapeHtml(err.message)}</span></div>`;
@@ -2511,13 +2570,13 @@
     renderCart();
     loadData();
 </script>
-  <!-- Visor / Lightbox con galería (Anterior / Siguiente) -->
+  <!-- Visor / Lightbox con galer&iacute;a (Anterior / Siguiente) -->
 <div id="visor-imagen" class="visor-overlay" aria-hidden="true">
-  <button id="visor-cerrar" class="visor-btn visor-cerrar" type="button" aria-label="Cerrar imagen">✕</button>
-  <button id="visor-prev" class="visor-btn visor-nav visor-prev" type="button" aria-label="Foto anterior">‹</button>
+  <button id="visor-cerrar" class="visor-btn visor-cerrar" type="button" aria-label="Cerrar imagen">&times;</button>
+  <button id="visor-prev" class="visor-btn visor-nav visor-prev" type="button" aria-label="Foto anterior">&lsaquo;</button>
   <img id="visor-img" class="visor-img" alt="Vista completa del producto">
-  <button id="visor-next" class="visor-btn visor-nav visor-next" type="button" aria-label="Foto siguiente">›</button>
-  <div id="visor-contador" class="visor-contador">1 / 4</div>
+  <button id="visor-next" class="visor-btn visor-nav visor-next" type="button" aria-label="Foto siguiente">&rsaquo;</button>
+  <div id="visor-contador" class="visor-contador">1 / 1</div>
 </div>
 
 <style>
@@ -2532,9 +2591,7 @@
     padding: 16px !important;
     user-select: none;
   }
-  .visor-overlay.activo {
-    display: flex !important;
-  }
+  .visor-overlay.activo { display: flex !important; }
   .visor-img {
     max-width: 92vw !important;
     max-height: 86vh !important;
@@ -2557,9 +2614,7 @@
     justify-content: center !important;
     transition: background 0.2s;
   }
-  .visor-btn:hover {
-    background: rgba(255, 255, 255, 0.38) !important;
-  }
+  .visor-btn:hover { background: rgba(255, 255, 255, 0.38) !important; }
   .visor-cerrar {
     top: 16px !important;
     right: 16px !important;
@@ -2590,9 +2645,7 @@
     padding: 6px 14px !important;
     border-radius: 999px !important;
   }
-  .visor-oculto {
-    display: none !important;
-  }
+  .visor-oculto { display: none !important; }
 </style>
 
 <script>
@@ -2605,131 +2658,109 @@
     const contador = document.getElementById("visor-contador");
     if (!visor || !visorImg) return;
 
-    let imgOrigen = null;
-    let cardOrigen = null;
-    let dots = [];
+    let galleryEl = null;
+    let modeloActual = "";
     let fotos = [];
     let indice = 0;
-    let observer = null;
 
-    function resolverSrc(el) {
-      if (!el) return "";
-      return el.currentSrc || el.dataset.src || el.dataset.full || el.getAttribute("src") || "";
-    }
-
-    function recolectarFotos(card, imgInicial) {
-      const set = new Set();
-      const add = (u) => {
-        const s = (u || "").trim();
-        if (!s || s === window.location.href || s.includes("qrserver.com")) return;
-        set.add(s);
-      };
-      add(resolverSrc(imgInicial));
-      if (card) {
-        card.querySelectorAll("img").forEach((el) => {
-          if (el.closest("#visor-imagen, .biz-qr-row")) return;
-          add(resolverSrc(el));
-        });
+    function parseFotos(raw) {
+      if (!raw) return [];
+      try {
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return [];
+        return arr
+          .map(s => String(s || "").trim())
+          .filter(s => s && !s.includes("qrserver.com") && s !== window.location.href);
+      } catch (_) {
+        return [];
       }
-      return Array.from(set);
     }
 
-    function indiceDotActivo() {
-      if (!dots.length) return -1;
-      return dots.findIndex((d) => d.classList.contains("active"));
+    function leerFotosDeGallery(gal) {
+      if (!gal) return { fotos: [], index: 0, modelo: "" };
+      const lista = parseFotos(gal.getAttribute("data-photos") || "[]");
+      const idxAttr = Number(gal.getAttribute("data-photo-index") || "0");
+      const idx = lista.length ? Math.min(lista.length - 1, Math.max(0, idxAttr)) : 0;
+      return { fotos: lista, index: idx, modelo: gal.getAttribute("data-model") || "" };
     }
 
-    function sincronizar() {
-      const total = Math.max(dots.length, fotos.length, 1);
-      const actDot = indiceDotActivo();
-      const actual = actDot >= 0 ? actDot : indice;
-
+    function actualizarUI() {
+      const total = fotos.length;
+      const tieneGaleria = total > 1;
+      if (btnPrev) btnPrev.classList.toggle("visor-oculto", !tieneGaleria);
+      if (btnNext) btnNext.classList.toggle("visor-oculto", !tieneGaleria);
       if (contador) {
-        if (total > 1) {
-          contador.classList.remove("visor-oculto");
-          contador.textContent = `${Math.min(actual + 1, total)} / ${total}`;
-        } else {
-          contador.classList.add("visor-oculto");
-        }
+        contador.classList.toggle("visor-oculto", !tieneGaleria);
+        contador.textContent = `${Math.min(indice + 1, Math.max(total, 1))} / ${Math.max(total, 1)}`;
       }
-
-      const srcActual = resolverSrc(imgOrigen) || fotos[actual % Math.max(fotos.length, 1)];
-      if (srcActual && visorImg.getAttribute("src") !== srcActual) {
-        visorImg.src = srcActual;
-      }
-      visorImg.alt = imgOrigen?.alt || "Vista completa del producto";
     }
 
-    function desconectarObserver() {
-      if (observer) {
-        observer.disconnect();
-        observer = null;
+    function mostrarFoto() {
+      if (!fotos.length) return;
+      indice = ((indice % fotos.length) + fotos.length) % fotos.length;
+      const src = fotos[indice];
+      if (visorImg.getAttribute("src") !== src) visorImg.src = src;
+      visorImg.alt = modeloActual ? `Vista completa: ${modeloActual}` : "Vista completa del producto";
+      actualizarUI();
+    }
+
+    function sincronizarConTarjeta() {
+      if (!modeloActual) return;
+      const gal = document.querySelector(`.gallery[data-model="${CSS.escape(modeloActual)}"]`);
+      if (!gal) return;
+      galleryEl = gal;
+      gal.setAttribute("data-photo-index", String(indice));
+      const img = gal.querySelector("img");
+      const src = fotos[indice];
+      if (img && src) {
+        img.src = src;
+        img.dataset.originalSrc = src;
       }
+      gal.querySelectorAll(".gallery-dot").forEach((dot, i) => {
+        dot.classList.toggle("active", i === indice);
+      });
+      if (window.state && window.state.fotoIndex) window.state.fotoIndex[modeloActual] = indice;
     }
 
     function abrirVisor(imgClic) {
-      desconectarObserver();
-      imgOrigen = imgClic;
-      cardOrigen =
-        imgClic.closest(".gallery")?.parentElement ||
-        imgClic.closest("article, .card, .product-card, .producto-card, .tarjeta-producto") ||
-        imgClic.parentElement;
+      const gal = imgClic.closest(".gallery");
+      // Ignorar clicks fuera de galer&iacute;a de producto (header, QR, etc.)
+      if (!gal) return false;
 
-      dots = cardOrigen ? Array.from(cardOrigen.querySelectorAll(".gallery-dot")) : [];
-      fotos = recolectarFotos(cardOrigen, imgClic);
+      const data = leerFotosDeGallery(gal);
+      // Fallback: si no hay data-photos, usar la imagen clickeada
+      if (!data.fotos.length) {
+        const src = imgClic.currentSrc || imgClic.getAttribute("src") || "";
+        if (!src) return false;
+        data.fotos = [src];
+        data.index = 0;
+      }
 
-      const actDot = indiceDotActivo();
-      indice = actDot >= 0 ? actDot : 0;
-
-      const tieneGaleria = Math.max(dots.length, fotos.length) > 1;
-      if (btnPrev) btnPrev.classList.toggle("visor-oculto", !tieneGaleria);
-      if (btnNext) btnNext.classList.toggle("visor-oculto", !tieneGaleria);
+      galleryEl = gal;
+      modeloActual = data.modelo || imgClic.dataset.model || "";
+      fotos = data.fotos;
+      indice = data.index;
 
       visor.classList.add("activo");
       visor.setAttribute("aria-hidden", "false");
       document.body.style.overflow = "hidden";
-      sincronizar();
-
-      if (cardOrigen) {
-        observer = new MutationObserver(() => {
-          dots = Array.from(cardOrigen.querySelectorAll(".gallery-dot"));
-          const nuevas = recolectarFotos(cardOrigen, imgOrigen);
-          if (nuevas.length > fotos.length) fotos = nuevas;
-          const act = indiceDotActivo();
-          if (act >= 0) indice = act;
-          sincronizar();
-        });
-        observer.observe(cardOrigen, { attributes: true, childList: true, subtree: true });
-      }
+      mostrarFoto();
       return true;
     }
 
     function cambiarFoto(paso) {
-      const total = Math.max(dots.length, fotos.length, 1);
-      if (total <= 1) return;
-
-      if (dots.length > 1) {
-        const cur = Math.max(0, indiceDotActivo());
-        const siguiente = (cur + paso + dots.length) % dots.length;
-        indice = siguiente;
-        dots[siguiente].click();
-        setTimeout(sincronizar, 90);
-        setTimeout(sincronizar, 250);
-        return;
-      }
-
+      if (fotos.length <= 1) return;
       indice = (indice + paso + fotos.length) % fotos.length;
-      sincronizar();
+      mostrarFoto();
+      sincronizarConTarjeta();
     }
 
     function cerrarVisor() {
-      desconectarObserver();
       visor.classList.remove("activo");
       visor.setAttribute("aria-hidden", "true");
       visorImg.removeAttribute("src");
-      imgOrigen = null;
-      cardOrigen = null;
-      dots = [];
+      galleryEl = null;
+      modeloActual = "";
       fotos = [];
       indice = 0;
       document.body.style.overflow = "";
@@ -2739,9 +2770,9 @@
       if (e.target.closest("#visor-imagen, .biz-qr-row")) return;
       const img = e.target.closest("img");
       if (!img) return;
-      if (img.closest("header, nav, .biz-qr-row") && !img.dataset.zoom) return;
+      // Solo abrir para im&aacute;genes dentro de una galer&iacute;a de producto
+      if (!img.closest(".gallery")) return;
       if (img.naturalWidth === 0 && !img.dataset.src && !img.dataset.full) return;
-
       e.preventDefault();
       e.stopPropagation();
       abrirVisor(img);
@@ -2769,5 +2800,6 @@
     }, { passive: true });
   })();
 </script>
+
 </body>
 </html>
